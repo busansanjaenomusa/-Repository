@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>2027년 알바 급여계산기 · 주휴·연장·야간·휴일수당</title>
 <meta property="og:type" content="website">
-<meta property="og:title" content="알바 급여계산기 · 달력에 체크만 하면 끝">
+<meta property="og:title" content="2027년 알바 급여계산기 · 달력에 체크만 하면 끝">
 <meta property="og:description" content="알바 월급, 제대로 받고 있나요? 일한 날만 체크하면 기본급에 주휴·연장·야간·휴일수당까지 계산해 드려요.">
 <meta property="og:url" content="https://busansanjaenomusa-juhyu.netlify.app/">
 <meta property="og:image" content="https://busansanjaenomusa-juhyu.netlify.app/og.png">
@@ -594,6 +594,7 @@ $('dDel').onclick=()=>{delete S.days[cur];save();$('dlg').close();renderAll();};
 $('dCancel').onclick=()=>$('dlg').close();
 
 /* ③ 주별 계산 */
+const otName=sch=>sch?'약속보다 더 일한 시간':'하루 8시간·주 40시간을 넘은 시간';
 function calcWeek(mon){
   const sch=sojung(),big=S.size!=='5down',full=sch>=15,jd=jhDay();
   let work=0,otWork=0,dayOver=0,absent=0,missing=0,entries=0,nightH=0;
@@ -610,7 +611,7 @@ function calcWeek(mon){
     const wage=wageAt(key);
     if(h||payH){mixed.add(wage);yrs.add(+key.slice(0,4));}
     // 하루 연장 기준: 주 40시간 근로자는 8시간, 단시간근로자는 그날 약속 시간(최대 8시간)
-    if(h){const n=Math.min(e.n||0,h);work+=h;nightH+=n;workPay+=h*wage;nightPay+=n*wage;lastWage=wage;if(!premDay){const o=Math.max(0,h-(sch>=40?8:Math.min(p,8)));otWork+=h;dayOver+=o;otPay+=o*wage;}}
+    if(h){const n=Math.min(e.n||0,h);work+=h;nightH+=n;workPay+=h*wage;nightPay+=n*wage;lastWage=wage;if(!premDay){const o=Math.max(0,h-(!sch||sch>=40?8:Math.min(p,8)));otWork+=h;dayOver+=o;otPay+=o*wage;}}
     if(payH||(premDay&&h)){
       const ph=premDay?h:0,ov=Math.max(0,ph-8);
       hols.push({d,name:hol||'주휴일',payH,workH:ph,pay:Math.round(payH*wage),prem:Math.round((ph*0.5+ov*0.5)*wage)});
@@ -623,10 +624,10 @@ function calcWeek(mon){
   const holPay=hols.reduce((a,x)=>a+x.pay,0),holPrem=hols.reduce((a,x)=>a+x.prem,0);
   const night=big?Math.round(nightPay*0.5):0; // 야간 가산: 5명 이상, 연장·휴일 가산과 별도
   const hd=holPay+holPrem+night;
-  const weekOver=Math.max(0,otWork-Math.min(sch,40));
-  // 약속한 시간이 없으면 연장 여부를 알 수 없으므로 가산하지 않음
-  const over=sch?Math.max(dayOver,weekOver):0;
-  const overPay=sch?otPay+Math.max(0,weekOver-dayOver)*lastWage:0;
+  const weekOver=Math.max(0,otWork-(sch?Math.min(sch,40):40));
+  // 약속한 시간이 없어도 하루 8시간·주 40시간을 넘은 시간은 연장근로(근로기준법 제50조·제56조)
+  const over=Math.max(dayOver,weekOver);
+  const overPay=otPay+Math.max(0,weekOver-dayOver)*lastWage;
   // 주휴수당 시급: 이 주의 주휴일 날짜 기준
   const jhWage=wageAt(k(addD(mon,jd>=0?jd:6)));
   if(!mixed.size)mixed.add(jhWage);
@@ -650,8 +651,10 @@ function renderResult(){
   const ws=allWeeks(),wage=S.wage||0,size=S.size;
   const warns=[];
   if(!weekSched())warns.push('①에 사장님과 약속한 요일별 근무시간을 먼저 넣어주세요.');
-  if(!wage&&!S.wage27)warns.push('시급을 넣어주세요.');
   const years=[...new Set(Object.keys(S.days).map(x=>+x.slice(0,4)))].sort();
+  const noWage=years.filter(y=>!wageAt(y+'-01-01'));
+  if(noWage.length)warns.push(`${noWage.join('·')}년 시급을 넣어주세요. 비어 있으면 그 해 근무의 시급이 0원으로 계산돼요.`);
+  else if(!wage&&!S.wage27)warns.push('시급을 넣어주세요.');
   years.forEach(y=>{const w=wageAt(y+'-01-01');if(MINWAGE[y]&&w&&w<MINWAGE[y])warns.push(`시급 ${w.toLocaleString()}원은 ${y}년 최저임금(${MINWAGE[y].toLocaleString()}원)보다 적어요. 최저임금 차액도 따로 청구할 수 있어요.`);});
   if(years.some(y=>y<2025||y>2027))warns.push('공휴일 정보는 2025~2027년만 들어 있어요. 그 밖의 날짜는 공휴일·최저임금이 정확하지 않을 수 있어요.');
   $('warns').innerHTML=warns.map(w=>`<div class="msg">⚠ ${w}</div>`).join('');
@@ -665,8 +668,9 @@ function renderResult(){
   $('tBase').textContent=won(basePay);
   const wt=[...new Set(ws.filter(w=>w.work).map(w=>w.wageTxt))];
   $('tBaseSub').textContent=workH?`실제 일한 ${hr(workH)} × ${wt.length===1&&wt[0]!=='날짜별 시급'?'시급 '+wt[0]:'날짜별 시급'}`:'달력에 일한 시간을 적어주세요';
-  if(size==='5down'){$('tOt').textContent='가산 의무 없음';$('tOtSub').textContent=otH?`약속보다 ${hr(otH)} 더 일함 (그 시간의 시급은 기본급에 들어 있어요)`:'약속보다 더 일한 시간 없음';}
-  else{$('tOt').textContent=won(prem);$('tOtSub').textContent=otH?`약속보다 ${hr(otH)} 더 일함 × 시급 × 50%`+(size==='unknown'?' (5명 이상일 때)':''):'약속보다 더 일한 시간 없음';}
+  const sj=sojung(),otTxt=sj?`약속보다 ${hr(otH)} 더 일함`:`${otName(sj)} ${hr(otH)}`,otNone=otName(sj)+' 없음';
+  if(size==='5down'){$('tOt').textContent='가산 의무 없음';$('tOtSub').textContent=otH?`${otTxt} (그 시간의 시급은 기본급에 들어 있어요)`:otNone;}
+  else{$('tOt').textContent=won(prem);$('tOtSub').textContent=otH?`${otTxt} × 시급 × 50%`+(size==='unknown'?' (5명 이상일 때)':''):otNone;}
   // 휴일·야간 수당: '이미 받았어요' 체크한 주는 합계에서 뺌
   const exW=ws.filter(w=>!S.hpaid[k(w.mon)]),sum=f=>exW.reduce((a,w)=>a+w[f],0),hAll=ws.flatMap(w=>w.hols);
   const tag=size==='unknown'?' (5명 이상일 때)':'';
@@ -690,7 +694,7 @@ function renderResult(){
   $('weeks').innerHTML=ws.length?ws.slice().reverse().map(w=>{
     const wk=k(w.mon),paid=!!S.paid[wk];
     const chip=w.status==='ok'?'<span class="chip c-ok">주휴 O</span>':w.status==='no'?'<span class="chip c-no">주휴 X</span>':'<span class="chip c-chk">확인 필요</span>';
-    const otLine=w.over?`<div class="line"><span>약속보다 더 일한 시간 ${hr(w.over)}</span><b style="color:var(--ot)">${size==='5down'?'가산 의무 없음':'가산 '+won(w.prem)}</b></div>`:'';
+    const otLine=w.over?`<div class="line"><span>${otName(w.sch)} ${hr(w.over)}</span><b style="color:var(--ot)">${size==='5down'?'가산 의무 없음':'가산 '+won(w.prem)}</b></div>`:'';
     return `<div class="wk ${paid?'is-paid':''}"><div class="top"><span class="rng">${md(w.mon)} ~ ${md(addD(w.mon,6))}</span>${chip}</div>
       <div class="facts">약속 ${hr(w.sch)} · 실제 ${hr(w.work)}</div>
       ${w.work?`<div class="line"><span>기본급 (${hr(w.work)} × ${w.wageTxt})</span><b>${won(w.basePay)}</b></div>`:''}
@@ -718,7 +722,7 @@ function resultText(){
   });
   L.push('',`★ 모두 합쳐 받아야 할 돈: ${$('tAll').textContent} (${$('tAllSub').textContent})`,`▶ 기본급(일한 시간 × 시급): ${$('tBase').textContent}`,`▶ 받아야 할 주휴수당 합계: ${$('tJh').textContent}`);
   const otH=ws.reduce((a,w)=>a+w.over,0);
-  if(otH)L.push(`▶ 약속보다 더 일한 시간 ${hr(otH)} → 연장근로 가산수당 ${$('tOt').textContent}`);
+  if(otH)L.push(`▶ ${otName(sojung())} ${hr(otH)} → 연장근로 가산수당 ${$('tOt').textContent}`);
   const hl=ws.flatMap(w=>w.hols);
   if(hl.length){
     if(hl.some(x=>x.payH))L.push(`▶ 공휴일 유급휴일수당 ${$('tHol').textContent}`);

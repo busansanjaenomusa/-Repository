@@ -1,7 +1,7 @@
 // 지역가입자 건강보험료 계산기 오프라인 동작
 // 화면(HTML)은 인터넷이 되면 항상 최신본을 받고, 끊겼을 때만 저장본을 쓴다(보험료율이 해마다 바뀌므로).
 // 아이콘 등 나머지 파일은 저장본을 먼저 쓴다. 파일을 바꿔 배포할 때는 CACHE 이름의 날짜를 올린다.
-const CACHE = 'jiyeok-hi-2026-10-25';
+const CACHE = 'jiyeok-hi-2026-12-27';
 const ASSETS = [
     './',
     './index.html',
@@ -33,7 +33,7 @@ self.addEventListener('fetch', (e) => {
 
     if (req.mode === 'navigate') {
         e.respondWith(
-            fetch(req)
+            fetch(req, { cache: 'no-cache' })
                 .then((res) => {
                     if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put('./index.html', copy)); }
                     return res;

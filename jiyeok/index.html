@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>지역가입자 건강보험료 계산기 2026</title>
-<meta name="description" content="2026년 기준 건강보험 지역가입자 월 보험료를 소득(7.19%)과 재산(점수당 211.5원)으로 계산합니다. 만원 단위 입력, 큰 글자 보기 지원. 근로·연금소득 50% 반영, 재산 기본공제 1억원, 전월세 평가, 주택대출 공제, 상·하한, 장기요양보험료까지 반영. 국민건강보험공단 모의계산과 대조 검증.">
+<title>2027년 지역가입자 건강보험료 계산기 (2026년 선택 가능)</title>
+<meta name="description" content="2027년·2026년 건강보험 지역가입자 월 보험료를 소득(7.19%)과 재산(점수당 211.5원)으로 계산합니다. 만원 단위 입력, 큰 글자 보기 지원. 근로·연금소득 50% 반영, 재산 기본공제 1억원, 전월세 평가, 주택대출 공제, 상·하한, 장기요양보험료까지 반영. 2027년 상·하한과 장기요양은 미확정 참고액.">
 <meta name="theme-color" content="#0f5e57">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -306,7 +306,7 @@ dialog::backdrop { background: rgba(15,23,42,.6); }
     <div class="top-in">
         <div class="brand">
             <div class="logo"><svg class="i"><use href="#i-home"/></svg></div>
-            <h1>건강보험료 계산<span class="ki">기</span> <b>2026</b></h1>
+            <h1>건강보험료 계산<span class="ki">기</span> <b id="yr">2027</b></h1>
         </div>
         <div class="top-actions">
             <button type="button" class="tbtn" onclick="resetAll(true)"><svg class="i"><use href="#i-reset"/></svg>처음부터</button>
@@ -323,7 +323,11 @@ dialog::backdrop { background: rgba(15,23,42,.6); }
 
     <section class="intro">
         <h2>지역가입자 건강보험료,<br>매달 얼마 내는지 계산해 보세요</h2>
-        <p class="lead">직장에 다니지 않는 세대가 내는 건강보험료를 <b>2026년 기준</b>으로 계산합니다. 소득과 재산을 차례대로 넣으면 바로 결과가 나와요.</p>
+        <div id="yearSeg" class="seg" role="group" aria-label="보험료 적용 연도">
+            <button type="button" data-year="2027" aria-pressed="true">2027년</button>
+            <button type="button" data-year="2026" aria-pressed="false">2026년</button>
+        </div>
+        <p class="lead">직장에 다니지 않는 세대가 내는 건강보험료를 <b>선택한 연도 기준</b>으로 계산합니다. 소득과 재산을 차례대로 넣으면 바로 결과가 나와요.</p>
 
         <div class="prefs">
             <div>
@@ -411,7 +415,7 @@ dialog::backdrop { background: rgba(15,23,42,.6); }
                     <div class="callout info" id="finNote"><svg class="i"><use href="#i-info"/></svg><span>이자와 배당을 합쳐 <b>1년에 1,000만원 이하</b>면 보험료에 넣지 않아요. 1,000만원을 넘으면 전부 넣습니다(시행규칙 제44조제1항 단서).</span></div>
                 </div>
 
-                <div class="callout info"><svg class="i"><use href="#i-info"/></svg><span><b>몇 년도 소득을 넣나요?</b> 1월~10월에 내는 보험료는 <b>2년 전</b> 소득으로, 11월~12월분은 <b>1년 전</b> 소득으로 매겨요. 2026년 11월분부터는 2025년 소득이 기준입니다.</span></div>
+                <div class="callout info"><svg class="i"><use href="#i-info"/></svg><span><b>몇 년도 소득을 넣나요?</b> 1월~10월에 내는 보험료는 <b>2년 전</b> 소득으로, 11월~12월분은 <b>1년 전</b> 소득으로 매겨요. 2026년 11월~2027년 10월은 2025년, 2027년 11월부터는 2026년 소득이 기준입니다.</span></div>
             </section>
 
             <!-- ② 재산 -->
@@ -553,6 +557,7 @@ dialog::backdrop { background: rgba(15,23,42,.6); }
                 <div class="lbl">매달 내실 보험료 <span id="totalSub">(건강 + 장기요양)</span></div>
                 <div class="big num" aria-live="polite" aria-atomic="true"><span id="total">0</span><small>원</small></div>
                 <div class="big-ko" id="totalKo"></div>
+                <p id="hiBasis" class="small"></p>
                 <div class="sub">1년이면 약 <b class="num" id="yearTotal">0원</b></div>
                 <div class="bar" aria-hidden="true"><span id="barInc" style="background:#5eead4;width:0"></span><span id="barProp" style="background:#fcd34d;width:0"></span><span id="barLtc" style="background:#e2e8f0;width:0"></span></div>
                 <div class="legend">
@@ -644,8 +649,8 @@ dialog::backdrop { background: rgba(15,23,42,.6); }
         <h3>기본 구조</h3>
         <ul>
             <li>월 보험료 = 소득월액 × 보험료율 + 재산보험료부과점수 × 점수당 금액, 세대 단위로 산정(국민건강보험법 제69조제5항).</li>
-            <li>2026년 보험료율 7.19%, 재산 점수당 211.5원(국민건강보험법 시행령 제44조, 2026년 1월분부터).</li>
-            <li>2027년 보험료율·점수당 금액은 2026. 9. 8. 건강보험정책심의위원회에서 동결 의결된 것으로 보도되었습니다. 시행령 개정 전이라 이 계산기는 2026년 기준으로만 계산합니다.</li>
+            <li>2027년·2026년 보험료율 7.19%, 재산 점수당 211.5원(국민건강보험법 시행령 제44조, 2026년 1월분부터).</li>
+            <li>2027년 상·하한과 장기요양은 확정 전까지 아래 2026년 값으로 계산합니다. 1주택 공시가격 환산도 2026년 비율로 추정하므로 되도록 실제 재산세 과표를 입력하세요.</li>
         </ul>
         <h3>소득</h3>
         <ul>
@@ -668,7 +673,7 @@ dialog::backdrop { background: rgba(15,23,42,.6); }
         <h3>상·하한과 끝수 처리</h3>
         <ul>
             <li>2026년 지역가입자 월별 보험료 상한 4,591,740원, 하한 20,160원(보건복지부 고시 제2025-222호).</li>
-            <li>장기요양보험료 = 건강보험료 × (0.9448% ÷ 7.19%) ≈ 13.14%(2026년 장기요양보험료율, 언론 보도 기준).</li>
+            <li>장기요양보험료 = 건강보험료 × (0.9448% ÷ 7.19%) ≈ 13.14%(2026년 장기요양보험료율, 노인장기요양보험법 시행령 제4조).</li>
             <li>끝수 처리: 국민건강보험법 제107조와 국고금 관리법 제47조제1항에 따라 10원 미만을 계산하지 않습니다. 순서는 공단 모의계산과 같게 했습니다. ① 소득분·재산분은 각각 원 미만 버림 → ② 합한 건강보험료에서 10원 미만 절사 → ③ 장기요양보험료 = 건강보험료 × 0.9448 ÷ 7.19, 10원 미만 절사.</li>
         </ul>
         <h3>공단 모의계산 대조</h3>
@@ -683,11 +688,15 @@ dialog::backdrop { background: rgba(15,23,42,.6); }
 </dialog>
 
 <script>
-// ===== 2026년 기준 상수 =====
-const RATE = 0.0719;                   // 시행령 제44조제1항
-const POINT_WON = 211.5;               // 시행령 제44조제2항
-const LTC_NUM = 9448, LTC_DEN = 71900; // 장기요양보험료 = 건강보험료 × 0.9448 ÷ 7.19 (부동소수 오차 피하려 정수로)
-const FLOOR = 20160, CAP = 4591740;    // 고시 제2025-222호
+// 시행령 제44조, 고시 제2025-222호. 미확정 항목은 전년도 값으로 참고 계산.
+const healthYears = {
+    2026:{RATE:0.0719,POINT_WON:211.5,LTC_NUM:9448,FLOOR:20160,CAP:4591740},
+    2027:{RATE:0.0719,POINT_WON:211.5,LTC_NUM:null,FLOOR:null,CAP:null}
+};
+function healthRates(year) {
+    const row=healthYears[year];
+    return Object.fromEntries(Object.entries(row).map(([k,v])=>[k,v ?? healthYears[2026][k]]));
+}
 const BASIC_DEDUCT = 100000000;        // 시행령 별표 4 제1호
 const FIN_THRESHOLD = 10000000;        // 시행규칙 제44조제1항 단서
 const LOW_INCOME_MONTH = 280000;       // 시행규칙 제44조제3항 단서
@@ -710,7 +719,7 @@ const MONEY_IDS = ['biz','labor','pension','other','interest','dividend','houseB
 const CHECK_IDS = ['oneHouse','ownLoanOn','rentLoanOn','ltcOn'];
 const STORE_KEY = 'jiyeok-hi-calc-v3';
 const PREF_KEY = 'jiyeok-hi-pref';
-const st = { home: 'own', tax: 'base', unit: 'man', fs: 'm' };
+const st = { year:2027, home: 'own', tax: 'base', unit: 'man', fs: 'm' };
 const $ = (id) => document.getElementById(id);
 const f10 = (v) => Math.floor(v / 10 + 1e-9) * 10;
 const won = (n) => Math.round(n).toLocaleString('ko-KR') + '원';
@@ -791,6 +800,8 @@ function houseRatio(price, one) {
 
 // ===== 계산 (화면과 분리) =====
 function compute(i, o) {
+    const {RATE,POINT_WON,LTC_NUM,FLOOR,CAP}=healthRates(o.year || 2027);
+    const LTC_DEN=Math.round(RATE*1000000);
     const steps = [];
     // ----- 소득 -----
     const fin = i.interest + i.dividend;
@@ -876,13 +887,17 @@ function compute(i, o) {
 // ===== 화면 =====
 function readInputs() {
     const i = {}; MONEY_IDS.forEach(k => i[k] = val(k));
-    const o = { home: st.home, tax: st.tax, loanRatio: $('loanRatio').value };
+    const o = { year:st.year, home: st.home, tax: st.tax, loanRatio: $('loanRatio').value };
     CHECK_IDS.forEach(k => o[k] = $(k).checked);
     return { i, o };
 }
 
 function render() {
     const { i, o } = readInputs();
+    const {CAP,FLOOR}=healthRates(o.year);
+    setSeg('yearSeg','year',String(o.year));
+    $('yr').textContent=o.year;
+    $('hiBasis').textContent=`${o.year}년 기준 · 7.19% · 점당 211.5원. `+(o.year===2027?'상·하한과 장기요양은 2027년 고시 확정 전, 2026년 기준으로 계산한 참고 금액입니다. 1주택 과표 추정도 2026년 비율을 씁니다.':'');
     const r = compute(i, o);
 
     $('estBase').textContent = won(o.home === 'own' && o.tax === 'price' ? r.houseBase : 0);
@@ -1043,9 +1058,11 @@ $('rentLoanOn').addEventListener('change', () => { $('rentLoanBox').classList.to
     const s = $(id).querySelector('summary .state'); if (s) s.textContent = $(id).open ? '접기' : (id === 'stepsBox' ? '눌러서 펼치기' : '눌러서 확인');
 }));
 
+$('yearSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{st.year=Number(b.dataset.year);render();});
 function resetAll(user) {
     // 사용자가 누른 경우에는 지우기 전에 먼저 묻는다(취소하면 아무것도 바꾸지 않음)
     if (user && !confirm('넣은 금액을 모두 지울까요?')) return;
+    st.year=2027;
     MONEY_IDS.forEach(id => setMoney(id, 0));
     ['ownLoanOn','rentLoanOn'].forEach(id => { $(id).checked = false; });
     $('ownLoanBox').classList.add('hide'); $('rentLoanBox').classList.add('hide');
@@ -1080,7 +1097,7 @@ document.querySelectorAll('[data-preset]').forEach(b => b.addEventListener('clic
 
 // ===== 저장·공유 =====
 function snapshot() {
-    const s = { h: st.home, x: st.tax, r: $('loanRatio').value, v: {}, c: {} };
+    const s = { y:st.year, h: st.home, x: st.tax, r: $('loanRatio').value, v: {}, c: {} };
     MONEY_IDS.forEach(k => { const n = val(k); if (n) s.v[k] = n; });
     CHECK_IDS.forEach(k => s.c[k] = $(k).checked ? 1 : 0);
     return s;
@@ -1088,6 +1105,7 @@ function snapshot() {
 function applySnapshot(s) {
     if (!s || typeof s !== 'object') return false;
     resetAll();
+    st.year=s.y===2026 || (!s.y && location.hash.startsWith('#s=')) ? 2026 : 2027;
     setHome(s.h === 'rent' ? 'rent' : 'own'); setTax(s.x === 'price' ? 'price' : 'base');
     if (s.r && [...$('loanRatio').options].some(op => op.value === s.r)) $('loanRatio').value = s.r;
     Object.keys(s.v || {}).forEach(k => { if (MONEY_IDS.includes(k)) setMoney(k, Math.min(MAX_MONEY, Math.max(0, Math.floor(Number(s.v[k]) || 0)))); });
@@ -1118,7 +1136,7 @@ function copyText(text, okMsg) {
 }
 function copyResult() {
     const d = window.__last; if (!d) return;
-    const text = ['[지역가입자 건강보험료 계산 결과 · 2026년 기준]']
+    const text = ['[지역가입자 건강보험료 계산 결과]', $('hiBasis').textContent]
         .concat(d.steps.map(s => `- ${s.k}: ${s.v} (${s.f})`))
         .concat([`= 매달 예상 납부액 ${won(d.total)} (${koMoney(d.total)})`, '※ 안내용 추정치. 경감·감액 미반영. 실제 금액은 국민건강보험공단 고지 기준.']).join('\n');
     copyText(text, '계산 결과를 복사했어요. 문자나 카톡에 붙여 넣으세요.');

@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>산재 유족급여·장례비 계산기</title>
-  <meta name="description" content="업무상 사망 시 산재보험 유족보상연금·유족보상일시금·장례비 예상액을 2026년 법령·고시 기준으로 계산합니다.">
+  <title>2027년 산재 유족급여·장례비 계산기 (2026년 선택 가능)</title>
+  <meta name="description" content="2027년·2026년 사망일 기준 산재 유족보상연금·일시금과 장례비를 계산합니다. 2027년 최고 보상기준과 장례비 한도는 고시 전 참고액입니다.">
   <meta name="theme-color" content="#1d4ed8">
   <link rel="preconnect" href="https://cdn.jsdelivr.net">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
@@ -248,7 +248,7 @@
       </div>
       <div>
         <h1 class="title">산재 유족급여·장례비 계산기</h1>
-        <p class="subtitle">2026년 법령·고용노동부 고시 기준 모의계산</p>
+        <p class="subtitle">2027년·2026년 사망일 기준 모의계산</p>
       </div>
       <div class="topbar-actions">
         <button type="button" id="btn-large" class="icon-btn" aria-pressed="false" title="글자를 크게 봅니다">글자 크게</button>
@@ -323,8 +323,8 @@
                 </div>
                 <div class="field">
                   <label class="lbl" for="deathDate">사망한 날 <span class="muted small">(선택)</span></label>
-                  <input id="deathDate" class="input plain" type="date" min="1990-01-01" max="2100-12-31">
-                  <p class="hint">사고·진단 후 1년이 지나 사망했는지 확인합니다.</p>
+                  <input id="deathDate" class="input plain" type="date" min="2026-01-01" max="2100-12-31">
+                  <p class="hint">비우면 2027년 기준입니다. 2026년분은 사망일을 입력하세요. 사망일이 2025년 12월 31일 이전이면 별도로 상담을 신청해 주세요. 2028년 이후는 참고 금액만 표시합니다.</p>
                 </div>
               </div>
 
@@ -425,12 +425,12 @@
                   <span class="unit">원</span>
                 </div>
                 <p class="reading" id="actual-r" aria-live="polite"></p>
-                <p class="hint">평균임금 120일분 범위에서 실제 쓴 비용을 지급하고, 장례비 최고금액(19,279,760원)을 넘을 수 없습니다(법 제71조 제1항 단서·제2항). 인정 범위는 「건전가정의례준칙」 제4장 상례에 따라 실제 지출된 비용입니다(근로복지공단 보상업무처리규정 제44조 제3항). 유족이 아닌 사람이 받는 경우는 유족이 행방불명인 경우 등으로 한정됩니다(같은 조 제2항).</p>
+                <p class="hint">평균임금 120일분 범위에서 실제 쓴 비용을 지급하고, 장례비 최고금액(2026년 19,279,760원)을 넘을 수 없습니다(법 제71조 제1항 단서·제2항). 인정 범위는 「건전가정의례준칙」 제4장 상례에 따라 실제 지출된 비용입니다(근로복지공단 보상업무처리규정 제44조 제3항). 유족이 아닌 사람이 받는 경우는 유족이 행방불명인 경우 등으로 한정됩니다(같은 조 제2항).</p>
               </div>
               <p class="hint" id="f-employer-note">유족이 장례를 치르고 <strong>회사가 비용을 대신 냈다면</strong> '유족이 치렀어요'를 고르세요. 이때 회사는 유족의 장례비 청구권을 대위할 수 있고(법 제89조), 공단은 유족과 회사에 나누어 지급하더라도 합계는 장례비 최고금액을 넘지 않습니다(서울행정법원 2015구합9391 판결 참고).</p>
               <label class="toggle-row" id="f-prepaid">
                 <input id="funeralPrepaid" type="checkbox">
-                <span><strong>장례비 선지급을 이미 받았어요</strong><br><span class="muted small">업무상 사망으로 추정되면 장례 전에 장례비 최저금액(13,943,000원)을 먼저 받을 수 있습니다 (법 제71조 제3항, 시행령 제66조의2)</span></span>
+                <span><strong>장례비 선지급을 이미 받았어요</strong><br><span class="muted small">업무상 사망으로 추정되면 장례 전에 장례비 최저금액(2026년 13,943,000원)을 먼저 받을 수 있습니다 (법 제71조 제3항, 시행령 제66조의2)</span></span>
               </label>
             </div>
           </section>
@@ -442,6 +442,7 @@
             <p class="hero-label" id="r-label">예상 유족급여</p>
             <p class="hero-amount num" id="r-amount">—</p>
             <p class="hero-sub" id="r-sub">임금과 가족을 입력하면 바로 계산됩니다</p>
+            <p class="hero-sub" id="yjBasis"></p>
             <div class="money-list" id="r-list" hidden></div>
           </div>
 
@@ -478,7 +479,7 @@
             <button type="button" class="btn" id="btn-reset">처음부터</button>
           </div>
 
-          <p class="disclaimer">이 계산은 2026년 법령·고시를 기준으로 한 모의계산입니다. 실제 지급액은 근로복지공단의 평균임금 산정, 유족 자격 조사·결정에 따릅니다. 평균임금은 소수점 셋째 자리에서 반올림했습니다(근로복지공단 보상업무처리규정 제76조 제1항). 연금·일시금·장례비의 원 미만은 정한 규정이 없어 버려 표시했으며, 공단의 처리와 다를 수 있습니다.</p>
+          <p class="disclaimer">이 계산은 사망연도별 기준과 미확정 항목의 전년도 한도를 기준으로 한 모의계산입니다. 실제 지급액은 근로복지공단의 평균임금 산정, 유족 자격 조사·결정에 따릅니다. 평균임금은 소수점 셋째 자리에서 반올림했습니다(근로복지공단 보상업무처리규정 제76조 제1항). 연금·일시금·장례비의 원 미만은 정한 규정이 없어 버려 표시했으며, 공단의 처리와 다를 수 있습니다.</p>
         </aside>
       </div>
     </section>
@@ -486,6 +487,7 @@
     <!-- ===================== 안내 탭 ===================== -->
     <section id="tab-guide" class="guide stack" role="tabpanel" aria-labelledby="tab-btn-guide" hidden>
       <div class="card">
+        <h2>2027년 적용 금액</h2><p>최저 보상기준은 1일 85,600원(산재보험법 제36조제7항, 고용노동부고시 제2026-60호). 최고 보상기준과 장례비 상·하한은 미확정으로 아래 2026년 금액을 참고용으로 사용합니다.</p>
         <h2>2026년 적용 금액</h2>
         <div class="table-wrap">
           <table class="t">
@@ -614,6 +616,7 @@
       FUNERAL_MIN: 13943000     // 장례비 최저금액
     };
 
+    const YJ={2026:STATUTORY_2026,2027:{MIN_DAILY:85600,MAX_DAILY:null,FUNERAL_MIN:null,FUNERAL_MAX:null}};
     // [산재보험법 별표 3] 유족급여 — 2026. 10. 법령 원문 대조 완료
     const SURVIVOR = {
       BASE_PCT: 47,             // 기본금액: 급여기초연액의 47/100
@@ -640,8 +643,12 @@
     const won = n => fmt(n) + '원';
     // 평균임금처럼 원 미만이 생길 수 있는 값: 계산에 쓴 값을 소수 둘째 자리까지 그대로 표시
     const wonW = n => n.toLocaleString('ko-KR', { maximumFractionDigits: 2 }) + '원';
-    const parseMoney = el => Number(String(el.value).replace(/[^0-9]/g, '')) || 0;
-    const parseDecimal = el => Number(String(el.value).replace(/[^0-9.]/g, '')) || 0;
+    function moneyText(el, decimal) {
+      const s=el.value.replace(/[,\s원]/g,'');
+      return (decimal ? /^\d{1,13}(\.\d{0,2})?$/ : /^\d{1,13}$/).test(s) ? s : '';
+    }
+    const parseMoney = el => Number(moneyText(el,false));
+    const parseDecimal = el => Number(moneyText(el,true));
     // 평균임금은 소수점 셋째 자리에서 반올림 (근로복지공단 보상업무처리규정 제76조 제1항)
     const round2 = n => Math.round(n * 100) / 100;
     const radio = name => document.querySelector(`input[name="${name}"]:checked`).value;
@@ -822,14 +829,14 @@
         const bonus = parseMoney($('bonusYear'));
         const leave = parseMoney($('annualLeaveYear'));
         const extra = Math.floor(bonus * 3 / 12) + Math.floor(leave * 3 / 12);
-        if (total <= 0 || days <= 0) return null;
+        if (total <= 0 || days <= 0 || !$('days3m').validity.valid) return null;
         raw = round2((total + extra) / days);
         const totalText = mode === 'month' ? `월급 ${won(total / 3)} × 3개월 = ${won(total)}` : `3개월 임금 ${won(total)}`;
         steps.push(`평균임금 = (${totalText}${extra > 0 ? ` + 상여금·연차수당 3/12 ${won(extra)}` : ''}) ÷ ${days}일 = <strong>${wonW(raw)}</strong> (근로기준법 제2조 제1항 제6호)`);
       } else {
         raw = round2(parseDecimal($('dailyDirect')));
         if (raw <= 0) return null;
-        steps.push(`1일 평균임금(직접 입력) = <strong>${won(raw)}</strong>`);
+        steps.push(`1일 평균임금(직접 입력) = <strong>${wonW(raw)}</strong>`);
       }
       const ordinary = parseMoney($('ordinaryDaily'));
       if (ordinary > raw) {
@@ -858,6 +865,16 @@
 
       // 사고(진단)일과 사망일 비교 (법 제36조 제3항: 1년 경과 후 평균임금 증감)
       const bd = $('baseDate').value, dd = $('deathDate').value;
+      const year=dd ? Number(dd.slice(0,4)) : 2027;
+      const basis=$('yjBasis');
+      if(!$('deathDate').validity.valid || !$('baseDate').validity.valid || (dd && bd && dd<bd)) {
+        basis.textContent=year<2026?'2025년 또는 그 이전에 사망한 경우에는 해당 연도 기준에 대해 별도로 상담을 신청해 주세요.':'사고일과 사망일을 확인하세요. 사망일은 사고일보다 빠를 수 없습니다.';
+        showEmpty([basis.textContent]); return;
+      }
+      const rateYear=Math.min(year,2027);
+      const rates=Object.fromEntries(Object.entries(YJ[rateYear]).map(([k,v])=>[k,v ?? YJ[2026][k]]));
+      basis.textContent=(year>2027?`${year}년 사망 · 해당 연도 고시 미확정으로 2027년 기준 참고 금액입니다. `:'')
+        + `${rateYear}년 기준 · 최저 ${won(rates.MIN_DAILY)}, 최고 ${won(rates.MAX_DAILY)} · 장례비 ${won(rates.FUNERAL_MIN)}~${won(rates.FUNERAL_MAX)}. `+(rateYear===2027?'최고 보상기준과 장례비 한도는 2027년 고시 확정 전, 2026년 기준으로 계산한 참고 금액입니다.':'');
       if (bd && dd) {
         const b = new Date(bd), d = new Date(dd);
         const oneYear = new Date(b); oneYear.setFullYear(b.getFullYear() + 1);
@@ -873,19 +890,16 @@
       }
 
       const steps = [...wage.steps];
-      if (new Date() > new Date(2026, 11, 31, 23, 59, 59)) {
-        warn.push('이 계산기의 최고·최저 보상기준 금액과 장례비 최고·최저금액은 2026. 12. 31.까지 유효한 고시 값입니다. 사고(진단) 연도에 맞는 고시 금액인지 확인하세요.');
-      }
       const W_raw = wage.raw;
 
       // 유족급여용 평균임금: 최고·최저 보상기준 금액 모두 적용 (법 제36조 제7항 본문)
       let W = W_raw;
-      if (W > STATUTORY_2026.MAX_DAILY) {
-        W = STATUTORY_2026.MAX_DAILY;
-        steps.push(`최고 보상기준 금액 초과 → 유족급여는 <strong>${won(W)}</strong> 기준 (법 제36조 제7항, 고시 제2025-84호)`);
-      } else if (W < STATUTORY_2026.MIN_DAILY) {
-        W = STATUTORY_2026.MIN_DAILY;
-        steps.push(`최저 보상기준 금액 미달 → 유족급여는 <strong>${won(W)}</strong> 기준 (법 제36조 제7항, 고시 제2025-84호)`);
+      if (W > rates.MAX_DAILY) {
+        W = rates.MAX_DAILY;
+        steps.push(`최고 보상기준 금액 초과 → 유족급여는 <strong>${won(W)}</strong> 기준 (법 제36조 제7항)`);
+      } else if (W < rates.MIN_DAILY) {
+        W = rates.MIN_DAILY;
+        steps.push(`최저 보상기준 금액 미달 → 유족급여는 <strong>${won(W)}</strong> 기준 (법 제36조 제7항)`);
       }
 
       const qualifiedPeople = people.filter(p => annuityStatus(p).ok);
@@ -981,19 +995,19 @@
       const funeral120 = Math.floor(W_raw * SURVIVOR.FUNERAL_DAYS);
       let funeral;
       if (funeralBy === 'family') {
-        funeral = Math.min(Math.max(funeral120, STATUTORY_2026.FUNERAL_MIN), STATUTORY_2026.FUNERAL_MAX);
+        funeral = Math.min(Math.max(funeral120, rates.FUNERAL_MIN), rates.FUNERAL_MAX);
         let note = '';
-        if (funeral120 > STATUTORY_2026.FUNERAL_MAX) note = ` → 최고금액 ${won(STATUTORY_2026.FUNERAL_MAX)} 적용`;
-        else if (funeral120 < STATUTORY_2026.FUNERAL_MIN) note = ` → 최저금액 ${won(STATUTORY_2026.FUNERAL_MIN)} 적용`;
-        steps.push(`장례비 = 평균임금 ${wonW(W_raw)} × 120일 = ${won(funeral120)}${note} → <strong>${won(funeral)}</strong> (법 제71조, 고시 제2025-85호)`);
+        if (funeral120 > rates.FUNERAL_MAX) note = ` → 최고금액 ${won(rates.FUNERAL_MAX)} 적용`;
+        else if (funeral120 < rates.FUNERAL_MIN) note = ` → 최저금액 ${won(rates.FUNERAL_MIN)} 적용`;
+        steps.push(`장례비 = 평균임금 ${wonW(W_raw)} × 120일 = ${won(funeral120)}${note} → <strong>${won(funeral)}</strong> (법 제71조)`);
       } else {
         const actual = parseMoney($('funeralActual'));
         // 최고금액은 단서에도 적용(법 제71조 제2항 "제1항에 따른 장례비"), 최저금액으로 올리지는 않음(공단 안내 기준)
         const uncapped = Math.min(actual, funeral120);
-        funeral = Math.min(uncapped, STATUTORY_2026.FUNERAL_MAX);
-        steps.push(`장례비 = 실제 비용 ${won(actual)}과 120일분 ${won(funeral120)} 중 적은 금액${uncapped > STATUTORY_2026.FUNERAL_MAX ? ` → 최고금액 ${won(STATUTORY_2026.FUNERAL_MAX)} 적용` : ''} → <strong>${won(funeral)}</strong> (법 제71조 제1항 단서·제2항)`);
-        if (actual > 0 && funeral < STATUTORY_2026.FUNERAL_MIN) {
-          warn.push(`실제 비용이 장례비 최저금액(${won(STATUTORY_2026.FUNERAL_MIN)})보다 적어 실제 비용으로 계산했습니다(공단 안내 기준). 이 경우 최저금액까지 올려 지급하는지를 다룬 행정해석·업무지침은 확인되지 않았습니다.`);
+        funeral = Math.min(uncapped, rates.FUNERAL_MAX);
+        steps.push(`장례비 = 실제 비용 ${won(actual)}과 120일분 ${won(funeral120)} 중 적은 금액${uncapped > rates.FUNERAL_MAX ? ` → 최고금액 ${won(rates.FUNERAL_MAX)} 적용` : ''} → <strong>${won(funeral)}</strong> (법 제71조 제1항 단서·제2항)`);
+        if (actual > 0 && funeral < rates.FUNERAL_MIN) {
+          warn.push(`실제 비용이 장례비 최저금액(${won(rates.FUNERAL_MIN)})보다 적어 실제 비용으로 계산했습니다(공단 안내 기준). 이 경우 최저금액까지 올려 지급하는지를 다룬 행정해석·업무지침은 확인되지 않았습니다.`);
         }
         if (actual <= 0) warn.push('유족이 아닌 사람이 장례를 치른 경우 3단계에 실제 장례 비용을 넣어야 장례비가 계산됩니다.');
       }
@@ -1001,11 +1015,11 @@
       let funeralShown = funeral;
       if (prepaid) {
         // 유족 장례비는 최저금액 이상(법 제71조 제2항)이고 선지급액은 최저금액(시행령 제66조의2)이므로 잔액은 0 이상
-        funeralShown = funeral - STATUTORY_2026.FUNERAL_MIN;
-        steps.push(`선지급 장례비 ${won(STATUTORY_2026.FUNERAL_MIN)}을 뺀 나머지 = <strong>${won(funeralShown)}</strong> (법 제71조 제4항)`);
+        funeralShown = funeral - rates.FUNERAL_MIN;
+        steps.push(`선지급 장례비 ${won(rates.FUNERAL_MIN)}을 뺀 나머지 = <strong>${won(funeralShown)}</strong> (법 제71조 제4항)`);
         warn.push('업무상 재해로 인정되지 않으면 미리 받은 장례비 전액을 돌려줘야 합니다(법 제84조, 근로복지공단 보상업무처리규정 제44조의2 제2항).');
       }
-      if (W_raw > STATUTORY_2026.MAX_DAILY || W_raw < STATUTORY_2026.MIN_DAILY) {
+      if (W_raw > rates.MAX_DAILY || W_raw < rates.MIN_DAILY) {
         warn.push('장례비는 최고·최저 보상기준 금액을 적용하지 않은 실제 평균임금으로 계산했습니다(법 제36조 제7항 괄호).');
       }
       list.push([prepaid ? '처음 한 번에: 장례비 (선지급 뺀 잔액)' : '처음 한 번에: 장례비', won(funeralShown)]);
@@ -1026,7 +1040,7 @@
       $('bb-amount').textContent = hero.amount;
 
       lastSummary = [
-        '[산재 유족급여·장례비 예상액 — 2026년 기준 모의계산]',
+        '[산재 유족급여·장례비 예상액] '+basis.textContent,
         `${hero.label}: ${hero.amount}`,
         ...list.map(([k, v]) => `- ${k}: ${v}`),
         '',
@@ -1051,6 +1065,7 @@
       renderWarn(warn);
       $('bb-label').textContent = '예상 유족급여';
       $('bb-amount').textContent = '임금을 입력해 주세요';
+      $('r-list').textContent='';
       lastSummary = '';
     }
 
@@ -1063,7 +1078,7 @@
     // 1일 평균임금: 소수점 둘째 자리까지 입력 허용
     $('dailyDirect').addEventListener('input', () => {
       const el = $('dailyDirect');
-      const [intPart, ...rest] = el.value.replace(/[^0-9.]/g, '').split('.');
+      const [intPart, ...rest] = moneyText(el,true).split('.');
       const n = Number(intPart) || 0;
       const dec = rest.length ? '.' + rest.join('').slice(0, 2) : '';
       el.value = intPart === '' && !dec ? '' : n.toLocaleString('ko-KR') + dec;
@@ -1084,7 +1099,7 @@
       $('f-month').hidden = mode !== 'month';
       $('f-months').hidden = mode !== 'months';
       $('f-daily').hidden = mode !== 'daily';
-      $('f-dates').querySelector('.field').hidden = mode === 'daily';
+      $('days-hint').hidden = mode === 'daily';
       $('f-days').hidden = mode === 'daily';
     }
     document.querySelectorAll('input[name="wageMode"]').forEach(el => el.addEventListener('change', () => { syncWageMode(); calculate(); }));

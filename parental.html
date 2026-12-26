@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>모성보호 플래너</title>
-<meta name="description" content="출산예정일만 넣으면 출산전후휴가·배우자 출산전후휴가·육아휴직 일정과 신청 기한, 예상 고용보험 급여를 한 번에 계산합니다.">
+<title>2027년 모성보호 플래너 (2026년 날짜 입력 가능)</title>
+<meta name="description" content="2027년·2026년 출산예정일을 넣으면 출산전후휴가·배우자 출산전후휴가·육아휴직 일정과 신청 기한, 예상 고용보험 급여를 한 번에 계산합니다. 2027년 출산휴가 상한은 미확정 참고액입니다.">
 <meta name="theme-color" content="#fbf7f3">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
@@ -704,7 +704,7 @@
       <input type="date" id="due" required>
       <small>날짜를 바꾸면 아래 일정이 모두 바로 다시 계산됩니다.</small>
     </label>
-    <p class="asof">법령 기준일 2026.10.24. · 입력 내용은 이 기기 브라우저에만 저장됩니다.</p>
+    <p class="asof">2027년·2026년 일정 · 급여 기준 확인 2026.12.27. · 입력 내용은 이 기기 브라우저에만 저장됩니다.</p>
   </header>
 
   <nav class="secnav" aria-label="섹션 바로가기">
@@ -778,10 +778,11 @@
     </label>
 
     <div id="spouseBox" class="hidden">
+      <label><input type="checkbox" id="publicDays" checked> 2026·2027년 공휴일·대체공휴일과 노동절 제외 (공휴일에 일하면 해제)</label>
       <label class="field">
-        <span>쉬는 날 추가 (공휴일·사업장 휴일, 선택)</span>
-        <input type="text" id="holidays" inputmode="numeric" placeholder="예: 2027-03-01, 2027-05-05" autocomplete="off">
-        <div class="hint">토·일 외에 근로일에서 뺄 날을 쉼표로 적으면 끝나는 날을 다시 계산합니다.</div>
+        <span>쉬는 날 추가 (사업장 휴일, 선택)</span>
+        <input type="text" id="holidays" inputmode="numeric" placeholder="예: 2027-03-02, 2027-05-06" autocomplete="off">
+        <div class="hint">토·일은 제외합니다. 사업장 휴일은 쉼표로 구분해 넣으세요. 2028년 이후 공휴일은 직접 입력하세요.</div>
       </label>
       <div id="spouseSegs"></div>
       <button type="button" class="btn ghost" id="addSpouse">+ 나누어 쓰기</button>
@@ -920,7 +921,7 @@
         <dt>배우자 출산전후휴가</dt>
         <dd>20일 유급, 배우자 출산예정일 50일 전부터 사용 가능, 출산한 날부터 120일이 지나면 사용 불가, 3회에 한정하여 분할(총 4번 사용). 2026.9.18.부터 명칭이 '배우자 출산전후휴가'로 바뀌고 출산 전 사용이 가능해졌습니다. 사용하려는 날·출산(예정)일 등을 적은 문서로 고지합니다.
           <span class="src">남녀고용평등법 제18조의2(2026.3.17. 개정, 2026.9.18. 시행), 같은 법 시행령 제9조의2</span></dd>
-        <dd>20일은 근로제공 의무가 없는 휴일을 빼고 셉니다. 이 도구는 토·일과 직접 입력한 쉬는 날을 뺍니다. 120일은 출산일을 1일째로 세는 보수적 방식을 씁니다.
+        <dd>20일은 근로제공 의무가 없는 휴일을 빼고 셉니다. 이 도구는 토·일, 선택한 공휴일(2027년 월력요항)과 직접 입력한 쉬는 날을 뺍니다. 120일은 출산일을 1일째로 세는 보수적 방식을 씁니다.
           <span class="src">행정해석 여성고용정책과-843(2019.6.14.), 법제처 찾기쉬운 생활법령정보 '배우자 출산전후휴가 신청'</span></dd>
         <dt>육아휴직 대상</dt>
         <dd>임신 중인 여성 근로자, 유산·조산 등 위험이 있는 임신 중 배우자를 돌보는 남성 근로자(2026.9.18. 시행), 만 8세 이하 또는 초등학교 2학년 이하 자녀를 둔 근로자.
@@ -957,8 +958,8 @@
         <dd>임신 중 유산·사산한 근로자가 청구하면 임신 기간에 따라 유산·사산한 날부터 15주 이내 10일, 16~21주 30일, 22~27주 60일, 28주 이상 90일까지 휴가를 주어야 합니다. 휴가 청구 사유, 유산·사산 발생일, 임신 기간을 적은 신청서에 의료기관 진단서를 첨부해 냅니다. 인공 임신중절(「모자보건법」 제14조 제1항에 따른 경우는 제외)에 따른 유산은 대상이 아닙니다. 최초 60일은 유급입니다.
           <span class="src">근로기준법 제74조 제3항·제4항, 같은 법 시행령 제43조 제2항·제3항(2025.2.18. 개정)</span></dd>
         <dt>출산전후휴가 급여</dt>
-        <dd>통상임금 100%를 지급하며 상한은 30일 기준 220만원(90일 660만원, 미숙아 100일 7,333,330원, 다태아 120일 880만원)입니다. 우선지원 대상기업은 전체 기간을, 대규모기업은 최초 60일(다태아 75일)을 넘는 기간(30일, 미숙아 40일, 다태아 45일)을 정부가 지급하고, 최초 60일은 사업주가 통상임금(우선지원 대상기업은 정부 지원액과의 차액)을 지급합니다. 배우자 출산전후휴가 급여 상한은 20일 기준 1,684,210원입니다. 이 도구는 월 통상임금을 30으로 나눈 일액으로 계산합니다(추정).
-          <span class="src">고용보험법 제76조, 같은 법 시행령 제101조, 고용노동부고시 제2026-67호(2026.9.18. 시행, 2026.12.31.까지 유효), 고용노동부 일생활균형 '출산전후휴가 및 급여'</span></dd>
+        <dd>통상임금 100%를 지급하며 2026년 상한은 30일 기준 220만원(90일 660만원, 미숙아 100일 7,333,330원, 다태아 120일 880만원)입니다. 우선지원 대상기업은 전체 기간을, 대규모기업은 최초 60일(다태아 75일)을 넘는 기간(30일, 미숙아 40일, 다태아 45일)을 정부가 지급하고, 최초 60일(다태아 75일)은 사업주가 통상임금(우선지원 대상기업은 정부 지원액과의 차액)을 지급합니다. 배우자 출산전후휴가 급여 상한은 20일 기준 1,684,210원입니다. 이 도구는 월 통상임금을 30으로 나눈 일액으로 계산합니다(추정).
+          <span class="src">고용보험법 제76조, 같은 법 시행령 제101조, 고용노동부고시 제2026-78호(2026.11.27. 시행, 2026.12.31.까지 유효), 고용노동부 일생활균형 '출산전후휴가 및 급여'</span></dd>
         <dt>예정된 개정</dt>
         <dd>남녀고용평등법 개정(2026.11.27. 시행)은 난임치료휴가 관련이고, 근로기준법 개정(2026.12.8.·12.10. 시행)은 제74조를 바꾸지 않아 이 계산에는 영향이 없습니다.</dd>
         <dd>참고용 계산이며, 고용보험 급여액은 계산하지 않습니다. 실제 신청 전에는 사업장 규정과 관할 고용센터에 확인하세요.</dd>
@@ -1019,7 +1020,7 @@
   var WEEK = ['일', '월', '화', '수', '목', '금', '토'];
   var SEG_COLORS = ['var(--leave)', 'var(--leave-alt)', '#9b8ac9', '#e0a15f'];
   var STORE_KEY = 'parental-planner-v2';
-  var ASOF = new Date(2026, 9, 24, 12);   // 법령 기준일
+  var ASOF = new Date(2026, 11, 27, 12);   // 법령 기준일
 
   // ---------- 날짜 유틸 (로컬 정오 기준으로 시간대 오차 방지) ----------
   function mk(y, m, d) { return new Date(y, m, d, 12); }
@@ -1060,8 +1061,13 @@
   }
   // 토·일을 뺀 n번째 근로일 (start가 근로일이면 1일째로 셈)
   var holidaySet = {};
+  var holidaysByYear = {
+    2026:'01-01 02-16 02-17 02-18 03-01 03-02 05-01 05-05 05-24 05-25 06-03 06-06 07-17 08-15 08-17 09-24 09-25 09-26 10-03 10-05 10-09 12-25',
+    2027:'01-01 02-06 02-07 02-08 02-09 03-01 05-01 05-03 05-05 05-13 06-06 07-17 07-19 08-15 08-16 09-14 09-15 09-16 10-03 10-04 10-09 10-11 12-25 12-27'
+  };
   function parseHolidays(txt) {
     var set = {};
+    if(state.publicDays!==false) Object.keys(holidaysByYear).forEach(y=>holidaysByYear[y].split(' ').forEach(md=>set[y+'-'+md]=true));
     String(txt || '').split(/[\s,]+/).forEach(function (t) {
       var d = parse(t.replace(/[./]/g, '-'));
       if (d) set[iso(d)] = true;
@@ -1090,6 +1096,7 @@
       actual: '',
       extend: false,
       hire: '',
+      publicDays:true,
       holidays: '',
       wage: 0,
       sme: true,
@@ -1135,9 +1142,13 @@
   if (!state.loss || typeof state.loss !== 'object') state.loss = d0.loss;
   if (!state.spouse || !Array.isArray(state.spouse.segs) || !state.spouse.segs.length) state.spouse = d0.spouse;
 
+  function sampleDue(){
+    var d=addDays(today(),120);
+    return d.getFullYear()===2027 ? iso(d) : '2027-06-15';
+  }
   if (!state.due) {
     // 기본값: 오늘로부터 약 4개월 뒤
-    state.due = iso(addDays(today(), 120));
+    state.due = sampleDue();
   }
 
   function save() {
@@ -1370,8 +1381,7 @@
         prev = x.s;
       });
     html += badge('info', '사용 가능 기간: ' + fmt(sp.from) + ' ~ ' + fmt(sp.to) + (mat.isActual ? '' : ' (출산예정일 기준, 실제 출산일에 따라 끝나는 날이 바뀝니다)') +
-      '. 근로일은 토·일' + (Object.keys(holidaySet).length ? '과 입력한 쉬는 날 ' + Object.keys(holidaySet).length + '일을' : '만') +
-      ' 빼고 셌습니다' + (Object.keys(holidaySet).length ? '.' : '. 공휴일·사업장 휴일이 끼면 위 "쉬는 날 추가"에 넣으세요.'));
+      '. 토·일과 추가 휴일을 제외합니다.' + (state.publicDays!==false?' 2026·2027년 공휴일도 제외합니다.':''));
     el.spouseChecks.innerHTML = html;
   }
 
@@ -1717,7 +1727,7 @@
   function monthPieces(start, end) {
     var out = [], cur = start;
     for (var guard = 0; guard < 40 && cur <= end; guard++) {
-      var me = endOfMonths(cur, 1);
+      var me = endOfMonths(start, guard + 1);
       if (me <= end) { out.push({ s: cur, e: me, f: 1 }); cur = addDays(me, 1); continue; }
       var dim = diff(cur, me) + 1;
       out.push({ s: cur, e: end, f: (diff(cur, end) + 1) / dim });
@@ -1779,8 +1789,8 @@
       badge('info', '유산·사산한 날을 1일째로 세었습니다(첫날을 넣는지 여부는 확인하지 못해 짧은 쪽으로 계산). 휴가 청구 사유, 발생일, 임신 기간을 적은 신청서에 의료기관 진단서를 붙여 사업주에게 냅니다(시행령 제43조 제2항).');
   }
 
-  // 출산전후휴가 급여: 고용노동부고시 제2026-67호(2026.9.18.~12.31.) 상한, 30일 기준 220만원
-  var MAT_CAP30 = 2200000;
+  // 고시 제2026-78호. 2027년 인상 예고는 계산에 사용하지 않음.
+  var matCaps={2026:{monthly:2200000,90:6600000,100:7333330,120:8800000},2027:null};
   function renderMatPay(mat) {
     var box = $('matPayOut');
     $('payBasis').textContent = state.wage ? '월 통상임금 ' + won(state.wage) + ' · ' + (state.sme ? '우선지원 대상기업' : '대규모기업') +
@@ -1789,18 +1799,33 @@
     var r = mat.rules;
     var base = state.multi ? 120 : (state.preterm ? 100 : 90);     // 연장된 날은 급여 대상 아님
     var govDays = state.sme ? base : base - r.paid;                // 대규모: 60(75)일 초과분만
-    var totalCap = state.multi ? 8800000 : (state.preterm ? 7333330 : 6600000);
-    var perDay = Math.min(state.wage, MAT_CAP30) / 30;
-    var gov = Math.min(Math.floor(perDay * govDays), govDays === base ? totalCap : Infinity);
-    var firstGov = state.sme ? Math.min(state.wage, MAT_CAP30) / 30 * r.paid : 0;
-    var employer = Math.max(0, state.wage / 30 * r.paid - firstGov);
+    // 일별로 상한을 적용하되 절사는 기간 합산 후에 한다.
+    var byYear={}, government30=0, company30=0, totalCap30=0;
+    for(var day=0;day<base;day++) {
+      var year=addDays(mat.start,day).getFullYear();
+      if(year<2026) { box.innerHTML=badge('warn',year+'년에 시작한 출산휴가는 해당 연도의 급여 상한을 확인하세요.');return; }
+      var limit=matCaps[year] || matCaps[2026];
+      byYear[year]=(byYear[year]||0)+1;
+      var support=(state.sme || day>=r.paid)?Math.min(state.wage,limit.monthly):0;
+      government30+=support;
+      totalCap30+=limit[base];
+      if(day<r.paid) company30+=state.wage-support;
+    }
+    var gov=Math.floor(Math.min(government30/30,totalCap30/base));
+    var employer=company30/30;
+    var basis=Object.keys(byYear).map(y=>y+'년 '+byYear[y]+'일').join(' + ');
+    if(byYear[2027]) basis+=' · 2027년 고시 확정 전, 2026년 기준으로 계산한 참고 금액입니다. 30일 상한 225만원으로 인상 예고(미확정).';
+    Object.keys(byYear).forEach(function(y){
+      if(y>=2028 && !matCaps[y]) basis+=' · '+y+'년 상한 미정, 2026년 기준 참고 금액입니다.';
+    });
     var html = '<div class="summary">' +
       stat('정부 지급 (고용보험)', won(gov) + '<div class="tier" style="font-weight:500;color:var(--muted);font-size:0.78rem">' + govDays + '일분 · 30일 상한 220만원</div>') +
       stat('사업주 지급 (최초 ' + r.paid + '일)', won(employer) + '<div class="tier" style="font-weight:500;color:var(--muted);font-size:0.78rem">' +
         (state.sme ? '통상임금과 정부 지원액의 차액' : '통상임금 전액') + '</div>') +
       '</div>';
     if (mat.extended) html += badge('warn', '출산 지연으로 늘어난 ' + mat.extended + '일은 급여 대상에서 뺐습니다. 이 기간은 사업주의 임금 지급 의무도 없습니다(고용노동부 일생활균형 안내).');
-    html += badge('info', '배우자 출산전후휴가 급여 상한은 20일 기준 1,684,210원입니다. 이 금액들은 2026.12.31.까지 유효한 고시 기준이며, 2027년 상한은 아직 고시되지 않았습니다(2026.10.24. 고용노동부 고시 목록 확인).');
+    html='<p class="hint">'+basis+'</p>'+html;
+    html+=badge('info','배우자 출산전후휴가 20일 상한은 2026년 1,684,210원입니다. 2027년은 고시 확정 전입니다.');
     box.innerHTML = html;
   }
 
@@ -1819,11 +1844,12 @@
     if (!pay.rows.length) { box.innerHTML = badge('warn', '계획된 육아휴직 기간이 없습니다.'); return; }
     var html = '<div class="pay-wrap"><table class="pay"><thead><tr><th>기간</th><th>구분</th><th>지급액</th></tr></thead><tbody>';
     pay.rows.forEach(function (r) {
-      html += '<tr><td>' + r.idx + '개월째<div class="tier">' + fmtShort(r.s) + '~' + fmtShort(r.e) + ' · ' + r.n + '</div></td>' +
+      html += '<tr><td>' + r.idx + '개월째<div class="tier">' + iso(r.s) + '~' + iso(r.e) + ' · ' + r.n + '</div></td>' +
         '<td><span class="tier">' + r.tier + ' · ' + (r.rate === 1 ? '100%' : '80%') + '<br>상한 ' + man(r.cap) + '</span></td>' +
         '<td>' + won(r.amt) + (r.f < 1 ? '<div class="tier">월 ' + won(r.monthly) + '의 ' + Math.round(r.f * 100) + '%</div>' : '') + '</td></tr>';
     });
     html += '</tbody><tfoot><tr><td colspan="2">합계 (약 ' + (Math.round(pay.months * 10) / 10) + '개월)</td><td>' + won(pay.total) + '</td></tr></tfoot></table></div>';
+    html+='<p class="hint">2026·2027년 육아휴직 급여 하한 월 70만원 · 고용보험법 시행령 제95조·제95조의3. 이후 기간은 같은 기준으로 추정합니다.</p>';
     html += badge('warn', '추정치입니다. 실제 지급액은 통상임금 산정, 휴직 중 받은 금품에 따른 감액, 수급 요건 충족 여부에 따라 달라집니다. 신청은 고용24 또는 관할 고용센터에서 합니다.');
     if (state.six.on) html += badge('info', '6+6 특례는 자녀 생후 18개월 안에 부모가 동시에 또는 순차로 육아휴직을 하면 적용되고, 6개월 미만이면 부모가 공통으로 사용한 개월 수만큼만 적용됩니다(고용24). 입력한 배우자 개월 수까지만 특례 상한을 적용했습니다.');
     box.innerHTML = html;
@@ -1887,6 +1913,7 @@
 
   function render() {
     // 입력 동기화
+    $('publicDays').checked=state.publicDays!==false;
     holidaySet = parseHolidays(state.holidays);
     $('holidays').value = state.holidays || '';
     el.hire.value = state.hire || '';
@@ -1954,7 +1981,7 @@
   el.due.addEventListener('change', function () { state.due = el.due.value; render(); });
   el.hire.addEventListener('change', function () { state.hire = el.hire.value; render(); });
   $('wage').addEventListener('change', function (e) {
-    state.wage = Math.min(100000000, parseInt(String(e.target.value).replace(/[^0-9]/g, ''), 10) || 0);
+    state.wage = /^\s*-/.test(e.target.value) ? 0 : Math.min(100000000, parseInt(String(e.target.value).replace(/[^0-9]/g, ''), 10) || 0);
     e.target.blur();
     render();
   });
@@ -1965,6 +1992,7 @@
   $('sixOn').addEventListener('change', function (e) { state.six.on = e.target.checked; render(); });
   $('sixMonths').addEventListener('change', function (e) { state.six.months = readInt(e.target.value, 6) || 1; render(); });
   $('printBtn').addEventListener('click', function () { window.print(); });
+  $('publicDays').addEventListener('change',function(e){state.publicDays=e.target.checked;render();});
   $('holidays').addEventListener('change', function (e) { state.holidays = e.target.value; render(); });
   $('shareBtn').addEventListener('click', function () {
     var url = location.href.split('#')[0] + '#s=' + btoa(unescape(encodeURIComponent(JSON.stringify(state))));
@@ -1989,7 +2017,7 @@
   $('resetBtn').addEventListener('click', function () {
     if (!confirm('입력한 내용을 모두 지우고 처음 상태로 되돌릴까요?')) return;
     state = defaults();
-    state.due = iso(addDays(today(), 120));
+    state.due = sampleDue();
     render();
   });
   // 인쇄할 때는 법적 근거를 펼침

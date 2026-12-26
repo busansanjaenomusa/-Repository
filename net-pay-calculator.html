@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>월급 실수령액 계산기 2026</title>
-    <meta name="description" content="2026년 기준 세전 월급에서 국민연금·건강보험·장기요양·고용보험·소득세·지방소득세를 근로소득 간이세액표 그대로 계산합니다. 비과세 한도, 상여 지급월, 입사·퇴사 달, 두루누리, 중소기업 취업자 감면, 일용근로자까지 반영.">
+    <title>2027년 월급 실수령액 계산기 (2026년 선택 가능)</title>
+    <meta name="description" content="2027년·2026년 지급월별 참고 계산. 미확정 보험료는 2026년 기준입니다. 세전 월급에서 국민연금·건강보험·장기요양·고용보험·소득세·지방소득세를 근로소득 간이세액표 그대로 계산합니다. 비과세 한도, 상여 지급월, 입사·퇴사 달, 두루누리, 중소기업 취업자 감면, 일용근로자까지 반영.">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
@@ -66,7 +66,7 @@
             <div class="flex items-center gap-2.5 min-w-0">
                 <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0"><i class="fa-solid fa-won-sign"></i></div>
                 <div class="min-w-0">
-                    <h1 class="text-[15px] sm:text-lg font-extrabold tracking-tight truncate">월급 실수령액 계산기 <span class="text-blue-600">2026</span></h1>
+                    <h1 class="text-[15px] sm:text-lg font-extrabold tracking-tight truncate">월급 실수령액 계산기 <span class="text-blue-600" id="payYear">2027</span></h1>
                     <p class="hidden sm:block text-xs text-slate-500 truncate">국세청 간이세액표·4대보험 요율 그대로</p>
                 </div>
             </div>
@@ -143,7 +143,7 @@
                     </div>
                     <details class="mt-3">
                         <summary class="cursor-pointer text-blue-700 font-semibold text-[13px] inline-flex items-center gap-1"><i class="fa-regular fa-circle-question"></i>가족 수는 어떻게 세나요?</summary>
-                        <p class="mt-2 leading-relaxed text-[13px] text-slate-600 bg-slate-50 rounded-xl p-3">본인과 배우자도 각각 1명입니다. 배우자·부양가족은 연간 소득금액 100만원 이하(근로소득만 있으면 총급여 500만원 이하)여야 하고, 부양가족은 20세 이하 또는 60세 이상(장애인은 나이 제한 없음)이어야 합니다. 맞벌이 부부가 같은 자녀를 둘 다 넣을 수는 없습니다.</p>
+                        <p class="mt-2 leading-relaxed text-[13px] text-slate-600 bg-slate-50 rounded-xl p-3">본인과 배우자도 각각 1명입니다. 배우자·부양가족은 연간 소득금액 <b id="familyLimit"></b>여야 하고, 부양가족은 20세 이하 또는 60세 이상(장애인은 나이 제한 없음)이어야 합니다. 맞벌이 부부가 같은 자녀를 둘 다 넣을 수는 없습니다.</p>
                     </details>
                 </div>
 
@@ -196,6 +196,7 @@
                     </div>
                     <div id="netOut" class="mt-1.5 text-[2.6rem] sm:text-5xl font-extrabold num tracking-tight leading-tight" aria-live="polite">0원</div>
                     <div id="netKo" class="text-sm text-blue-200 font-semibold min-h-[20px]"></div>
+                    <p id="payBasis" class="mt-2 text-xs leading-relaxed text-blue-100"></p>
                     <div class="mt-4 h-3 rounded-full overflow-hidden flex bg-white/10" id="bar" aria-hidden="true"></div>
                     <div class="mt-3 grid grid-cols-3 gap-2 text-center">
                         <div class="rounded-xl bg-white/5 py-2"><div class="text-[11px] text-slate-400">세전</div><div id="grossOut" class="text-sm font-bold num">0원</div></div>
@@ -322,10 +323,11 @@
                             <label class="lbl" for="sme">중소기업 취업자 소득세 감면</label>
                             <select id="sme" class="sel mt-2">
                                 <option value="0">해당 없음</option>
-                                <option value="0.9">청년 · 90% 감면 (5년)</option>
+                                <option value="0.9">청년 · 90% 감면</option>
                                 <option value="0.7">60세 이상·장애인·경력단절 · 70% 감면 (3년)</option>
                             </select>
                             <p class="hint">회사에 감면 신청서를 낸 경우에만 매달 반영됩니다(조세특례제한법 제30조, 연 200만원 한도).</p>
+                            <p class="hint">2027년부터 권역 구분은 시행령 확인 필요. 청년은 5·6·7·10년, 그 외는 3년간 70·75·80·90% 중 여기서는 1권역 70%만 계산합니다. 2026년 취업자는 세무서·회사에 적용 여부를 확인하세요.</p>
                             <div id="smeUsedBox" class="hide mt-3"><label class="lbl" for="smeUsed">올해 이미 감면받은 금액</label><div class="fld-wrap mt-1.5 max-w-xs"><input id="smeUsed" class="fld num money" inputmode="numeric" placeholder="0"><span class="unit">원</span></div></div>
                         </div>
                         <label class="sw"><input type="checkbox" id="secondJob"><span class="track"></span><span class="t">두 곳 이상 다니고 이 회사는 '종된 근무지'예요<span class="d">본인 1명만 공제해 계산합니다(소득세법 시행령 제194조제2항).</span></span></label>
@@ -347,7 +349,7 @@
                         <div class="divide-y divide-slate-100">
                             <label class="sw"><input type="checkbox" id="age60"><span class="track"></span><span class="t">만 60세 이상이에요<span class="d">국민연금 사업장 의무가입 대상이 아닙니다(임의계속가입 신청 시는 다름).</span></span></label>
                             <label class="sw"><input type="checkbox" id="age65new"><span class="track"></span><span class="t">65세가 된 뒤에 새로 고용됐어요<span class="d">고용보험 실업급여 보험료를 내지 않습니다.</span></span></label>
-                            <label class="sw"><input type="checkbox" id="durunuri"><span class="track"></span><span class="t">두루누리 사회보험료 지원을 받아요<span class="d">근로자 10명 미만 사업, 월평균보수(국민연금은 기준소득월액) 270만원 미만, 신청일 직전 1년간 가입 이력이 없는 신규가입자. 국민연금·고용보험 80% 지원(월 상한 있음), 최대 36개월.</span></span></label>
+                            <label class="sw"><input type="checkbox" id="durunuri"><span class="track"></span><span class="t">두루누리 사회보험료 지원을 받아요<span class="d">2026년 기준(2027년 미확정): 근로자 10명 미만 사업, 월평균보수(국민연금은 기준소득월액) 270만원 미만, 신청일 직전 1년간 가입 이력이 없는 신규가입자. 국민연금·고용보험 80% 지원(월 상한 있음), 최대 36개월.</span></span></label>
                         </div>
                     </div>
                 </details>
@@ -390,7 +392,7 @@
     <div id="modal" class="fixed inset-0 bg-slate-900/50 z-50 hidden items-end sm:items-center justify-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby="modalTitle" onclick="if(event.target===this)closeModal()">
         <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-2xl w-full max-h-[88vh] overflow-y-auto p-5 sm:p-7 shadow-2xl">
             <div class="flex items-center justify-between mb-3">
-                <h2 id="modalTitle" class="text-lg font-extrabold">계산 기준과 출처 (2026년)</h2>
+                <h2 id="modalTitle" class="text-lg font-extrabold">계산 기준과 출처 (2027년·2026년)</h2>
                 <button type="button" onclick="closeModal()" class="w-10 h-10 rounded-xl hover:bg-slate-100" aria-label="닫기"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <div class="text-sm text-slate-700 space-y-4 leading-relaxed">
@@ -399,10 +401,10 @@
                     <ul class="list-disc pl-5 space-y-1 mt-1">
                         <li>소득세법 시행령 [별표 2] 근로소득 간이세액표(2026. 2. 27. 개정, 2026. 3. 1. 이후 원천징수분부터 적용). 월급여 1,000만원 초과 구간은 별표의 산식을 그대로 적용했습니다.</li>
                         <li>간이세액표의 각 칸을 같은 산식으로 다시 계산했고, 공표된 표(월급여 300만원 이상 구간 3,608칸 전부와 그 아래 구간 표본)와 원 단위까지 일치하는 것을 확인했습니다.</li>
-                        <li>8세 이상 20세 이하 자녀 공제: 2026년 3월분부터 1명 20,830원, 2명 45,830원, 3명 이상 45,830원 + 1명당 33,330원. 1~2월분은 종전 금액(12,500원, 29,160원, 1명당 25,000원)입니다.</li>
+                        <li>8세 이상 20세 이하 자녀 공제: 2026년 3월분부터 1명 20,830원, 2명 45,830원, 3명 이상 45,830원 + 1명당 33,330원. 2026년 1~2월분은 종전 금액(12,500원, 29,160원, 1명당 25,000원)입니다.</li>
                         <li>80%·120% 선택과 종된 근무지: 소득세법 시행령 제194조. 상여: 소득세법 제136조. 소액부징수(1,000원 미만): 소득세법 제86조.</li>
                         <li>지방소득세: 소득세의 10%(10원 미만 절사).</li>
-                        <li>중소기업 취업자 감면: 조세특례제한법 제30조(청년 90%·5년, 60세 이상·장애인·경력단절 70%·3년, 과세기간별 200만원 한도, 2026. 12. 31.까지 취업분).</li>
+                        <li>중소기업 취업자 감면: 조세특례제한법 제30조, 법률 제22152호 부칙 제12조. 연 200만원 한도. 종전에는 청년 90%·5년, 그 외 70%·3년. 취업 기한은 2029.12.31.까지 연장됐습니다. 2027년 이후 취업자 및 2025.12.31. 기준 종전 감면기간이 끝나지 않은 분의 2027년 이후 소득부터 새 규정을 적용합니다.</li>
                     </ul>
                 </div>
                 <div>
@@ -415,11 +417,12 @@
                 <div>
                     <h3 class="font-bold text-slate-900">4대보험(근로자 부담분)</h3>
                     <ul class="list-disc pl-5 space-y-1 mt-1">
-                        <li>국민연금 4.75%(총 9.5%, 국민연금법 제88조 및 부칙). 기준소득월액 상·하한: 2026년 1~6월 40만~637만원, 7월부터 41만~659만원(국민연금공단 2026. 2. 13. 안내). 기준소득월액은 천원 미만 절사.</li>
+                        <li>국민연금 2027년 근로자 5%(총 10%, 1~6월 41만~659만원, 이후 미확정), 2026년 4.75%(총 9.5%, 국민연금법 제88조 및 부칙). 기준소득월액 상·하한: 2026년 1~6월 40만~637만원, 7~12월 41만~659만원(국민연금공단 2026. 2. 13. 안내). 기준소득월액은 천원 미만 절사.</li>
+                        <li>아래 보험료 중 건강보험 상·하한, 장기요양·고용보험 요율, 두루누리는 2026년 기준입니다. 2027년 고용보험은 그달 보수 기준으로 전환됩니다(미신고 사업장 특례 확인 필요).</li>
                         <li>건강보험 3.595%(총 7.19%, 보건복지부 2025. 8. 28. 결정). 장기요양보험료 = 건강보험료 × (0.9448% ÷ 7.19%). 근로자 부담 상한 4,591,740원, 하한 10,080원.</li>
                         <li>고용보험 실업급여 0.9%. 65세 이후 새로 고용된 사람은 실업급여 적용 제외(고용보험법 제10조).</li>
                         <li>입사·퇴사 달: 국민연금법 제17조, 국민건강보험법 제69조(취득한 날이 속한 달의 다음 달부터, 1일 취득이면 그 달부터 / 자격을 잃은 날의 전날이 속한 달까지).</li>
-                        <li>건강보험·장기요양은 4대사회보험 정보연계센터 모의계산 산식대로 10원 미만을 절사했고, 국민연금은 천원 단위 기준소득월액에 요율을 곱한 원 단위 금액(2026년 7월 이후 상한 313,025원)입니다. 고용보험은 10원 미만을 절사했으며 회사 급여 프로그램에 따라 원 단위 차이가 날 수 있습니다.</li>
+                        <li>건강보험·장기요양은 4대사회보험 정보연계센터 모의계산 산식대로 10원 미만을 절사했고, 국민연금은 천원 단위 기준소득월액에 요율을 곱한 원 단위 금액(2026년 7~12월 상한 313,025원)입니다. 고용보험은 10원 미만을 절사했으며 회사 급여 프로그램에 따라 원 단위 차이가 날 수 있습니다.</li>
                         <li>두루누리: 월평균보수(국민연금은 기준소득월액) 270만원 미만인 신규가입자와 그 사업주가 대상이고, 고용보험·국민연금 보험료의 80%를 지원합니다. 지원금에는 월 상한이 있어 국민연금은 근로자·사업주 각각 월 최대 87,400원, 고용보험은 근로자 월 최대 16,560원·사업주 월 최대 21,160원입니다(고용노동부·보건복지부 「2026년 사회보험사각지대해소 사업 운영지침」, 국민연금공단 연금보험료지원 안내). 이 상한은 기준소득월액 230만원일 때의 80% 지원액과 같아(2,300,000원 × 4.75% × 80% = 87,400원), 약 230만원을 넘으면 국민연금 지원금은 87,400원으로 고정됩니다. 230만원은 지원 대상 기준이 아니라 지원금 상한이 걸리는 계산 기준입니다. 두루누리 누리집에는 "월평균보수 230만원 이상~270만원 미만은 230만원 기준으로 지원"이라는 문구가 게시되어 있던 것으로 알려져 있으나, 누리집 점검으로 직접 재확인하지 못했습니다[미확인]. 지원기간은 근로자별 최대 36개월이고, 전년도 재산 과세표준 합계 6억원 이상 또는 종합소득 4,300만원 이상이면 지원에서 제외됩니다. 공공기관(부패방지법 제2조제1호) 사업장도 지원 대상이 아닙니다. 예산 범위 안에서 지원하므로 예산이 소진되면 지원이 중단될 수 있습니다. 보험료를 기한 안에 완납하면 다음 달 보험료에서 빼고 고지하는 방식이라, 회사가 급여 공제에 반영하는 시점이 다를 수 있습니다. 계산기는 지원 요건을 판정하지 않으며 표시되는 지원액은 추정치입니다. 확인 범위: 국민연금공단 누리집과 고용노동부·보건복지부 2026년 운영지침으로 확인함. 두루누리 누리집 문구는 점검으로 직접 재확인하지 못함(2026. 11. 9. 재개 예정).</li>
                     </ul>
                 </div>
@@ -430,7 +433,7 @@
                         <li>외국인 근로자 특례, 임원, 사내 대출 상환·노조비 등 회사별 기타 공제</li>
                     </ul>
                 </div>
-                <p class="text-xs text-slate-500">이 계산기는 2026년 10월 기준 법령과 고시를 바탕으로 만든 참고용 도구입니다. 실제 공제액은 회사의 신고 내용과 공단 결정에 따라 달라질 수 있습니다.</p>
+                <p class="text-xs text-slate-500">이 계산기는 2026년 12월 27일 기준 법령과 고시를 바탕으로 만든 참고용 도구입니다. 실제 공제액은 회사의 신고 내용과 공단 결정에 따라 달라질 수 있습니다.</p>
             </div>
         </div>
     </div>
@@ -441,20 +444,26 @@
 
     <script>
 /*ENGINE-START*/
-// 2026년 급여 공제 계산 엔진 (화면과 분리된 순수 함수)
+// 2027·2026년 급여 공제 계산 엔진 (화면과 분리된 순수 함수)
 const PayEngine = (() => {
     const f10 = (v) => Math.floor(v / 10 + 1e-9) * 10;          // 10원 미만 절사
     const f1000 = (v) => Math.floor(v / 1000) * 1000;           // 천원 미만 절사
 
-    const RATE = {
-        nps: 0.0475,             // 국민연금 근로자 4.75% (총 9.5%)
-        nhi: 0.03595,            // 건강보험 근로자 3.595% (총 7.19%)
-        ltcOverNhi: 0.9448 / 7.19, // 장기요양 = 건강보험료 × 0.9448% ÷ 7.19%
-        ei: 0.009,               // 고용보험(실업급여) 근로자 0.9%
+    // 공포 전인 항목은 null로 두고 직전 연도 참고값으로만 계산한다.
+    const insurance = {
+        2026: {nps:0.0475, nhi:0.03595, healthBounds:[10080,4591740], ltc:0.9448, ei:0.009,
+               support:{threshold:2700000, ratio:0.8, pension:87400, worker:16560, employer:21160}},
+        2027: {nps:0.05, nhi:0.03595, healthBounds:null, ltc:null, ei:null, support:null}
     };
+    function rates(year=2026) {
+        const row=insurance[year];
+        const resolved=Object.fromEntries(Object.entries(row).map(([k,v])=>[k,v ?? insurance[2026][k]]));
+        resolved.ltcOverNhi=resolved.ltc/(resolved.nhi*200);
+        return resolved;
+    }
     const EI_EMPLOYER_EXTRA = { lt150: 0.0025, priority: 0.0045, lt1000: 0.0065, ge1000: 0.0085 };
-    const NHI_EMP_MIN = 10080, NHI_EMP_MAX = 4591740;
-    const npsBounds = (month) => month <= 6 ? [400000, 6370000] : [410000, 6590000];
+    const bounds = {2026:[[400000,6370000],[410000,6590000]],2027:[[410000,6590000],null]};
+    const npsBounds = (month,year=2026) => bounds[year][month<=6?0:1] || bounds[2026][1];
 
     // ── 근로소득 간이세액표(소득세법 시행령 별표 2) 재현 ──
     // 표의 각 칸은 구간 중간값을 월급여로 보고 아래 식으로 산출한 금액이며, 별표 2의 공표값과 모두 일치하도록 검증함
@@ -537,16 +546,16 @@ const PayEngine = (() => {
         const t11 = tableTax11(m, 11), t10 = tableTax11(m, 10);
         return Math.max(0, t11 - (t10 - t11) * (n - 11));
     }
-    function childDeduction(kids, month) {   // 8세 이상 20세 이하 자녀
+    function childDeduction(kids, month, year=2026) {   // 8세 이상 20세 이하 자녀
         if (kids <= 0) return 0;
-        const neu = month >= 3;              // 2026.3.1. 이후 원천징수분부터 개정 금액
+        const neu = year > 2026 || month >= 3;              // 2026.3.1. 이후 원천징수분부터 개정 금액
         const [one, two, extra] = neu ? [20830, 45830, 33330] : [12500, 29160, 25000];
         if (kids === 1) return one;
         return two + extra * Math.max(0, kids - 2);
     }
     // 간이세액(자녀 공제·징수비율 반영). 소액부징수는 최종 단계에서 적용
     function simpleTax(m, o) {
-        const t = Math.max(0, tableTax(m, o.family) - childDeduction(o.kids, o.month));
+        const t = Math.max(0, tableTax(m, o.family) - childDeduction(o.kids, o.month, o.year));
         return f10(t * o.ratio);
     }
 
@@ -596,9 +605,11 @@ const PayEngine = (() => {
             else { npsOn = npsOn && i.npsWish; nhiOn = false; }
         }
 
-        const [lo, hi] = npsBounds(month);
+        const [lo, hi] = npsBounds(month,i.year);
         const npsRaw = i.npsBase > 0 ? i.npsBase : taxable;
         const npsBase = Math.min(hi, Math.max(lo, f1000(npsRaw)));
+        const RATE=rates(i.year);
+        const [NHI_EMP_MIN,NHI_EMP_MAX]=RATE.healthBounds;
         let nps = npsOn ? Math.floor(npsBase * RATE.nps) : 0;   // 기준소득월액이 천원 단위라 원 단위까지 나옴
 
         const nhiBase = i.nhiBase > 0 ? i.nhiBase : taxable;
@@ -612,15 +623,16 @@ const PayEngine = (() => {
         // 두루누리: 보험료의 80%, 월 상한 국민연금 87,400원·고용보험 근로자 16,560원/사업주 21,160원 (2026년 운영지침)
         let duru = { nps: 0, ei: 0 };
         if (i.durunuri) {
-            if (npsRaw >= 2700000) W.push('두루누리는 월평균보수(국민연금은 기준소득월액) 270만원 미만인 근로자만 지원 대상이라 이번 계산에 반영하지 않았습니다.');
-            else {
-                duru.nps = Math.min(Math.floor(nps * 0.8), 87400);
-                duru.ei = Math.min(f10(ei * 0.8), 16560);
-            }
+            const s=RATE.support;
+            if(npsRaw<s.threshold) duru.nps=Math.min(Math.floor(nps*s.ratio),s.pension);
+            else W.push('국민연금 기준소득월액이 지원 기준 이상이라 연금 지원은 제외했습니다.');
+            if(taxable<s.threshold) duru.ei=Math.min(f10(ei*s.ratio),s.worker);
+            else W.push('고용보험 월평균보수 추정액이 지원 기준 이상이라 고용보험 지원은 제외했습니다.');
+            N.push('두루누리 고용보험의 월평균보수는 상여를 제외한 이번 달 과세 급여로 추정합니다. 실제 신고액을 확인하세요.');
         }
 
         // 3) 소득세
-        const opt = { family: Math.max(1, i.family), kids: Math.max(0, i.kids || 0), month, ratio: (i.ratio || 100) / 100 };
+        const opt = { year:i.year, family: Math.max(1, i.family), kids: Math.max(0, i.kids || 0), month, ratio: (i.ratio || 100) / 100 };
         if (opt.kids > opt.family - 1) W.push('8세 이상 20세 이하 자녀 수는 공제대상가족 수(본인 포함)에 포함되어 있어야 합니다.');
         const taxBase = Math.max(0, taxable - (i.tuitionExclude ? (i.tuition || 0) : 0));
         let it, itBasis;
@@ -634,7 +646,7 @@ const PayEngine = (() => {
             N.push(`상여를 ${nMon}개월로 나눠 계산하는 특례를 회사가 택하면 매월 ${won(simpleTax(taxBase + bonus / nMon, opt))}씩 원천징수할 수 있습니다(국세청 안내: 금액과 지급대상기간이 미리 정해진 상여의 특례).`);
         } else {
             it = simpleTax(taxBase, opt);
-            const tbl = tableTax(taxBase, opt.family), cd = childDeduction(opt.kids, month);
+            const tbl = tableTax(taxBase, opt.family), cd = childDeduction(opt.kids, month, i.year);
             itBasis = `간이세액표 월급여 ${won(taxBase)} · 가족 ${opt.family}명 → ${won(tbl)}` + (cd ? ` − 자녀 ${opt.kids}명 공제 ${won(cd)}` : '') + (opt.ratio !== 1 ? ` → ${i.ratio}% 선택` : '');
         }
         let relief = 0;
@@ -648,23 +660,23 @@ const PayEngine = (() => {
         const localTax = f10(incomeTax * 0.1);
 
         const items = [
-            { key: 'nps', label: '국민연금', amount: nps, support: duru.nps, basis: !npsOn ? (i.age60 ? '만 60세 이상: 사업장 의무가입 대상 아님(국민연금법 제6조)' : '입사한 달: 1일 입사가 아니면 다음 달부터 부과(국민연금법 제17조)') : `기준소득월액 ${won(npsBase)} × 4.75%` + (npsBase !== f1000(npsRaw) ? ` (상·하한 ${won(lo)}~${won(hi)} 적용)` : '') },
+            { key: 'nps', label: '국민연금', amount: nps, support: duru.nps, basis: !npsOn ? (i.age60 ? '만 60세 이상: 사업장 의무가입 대상 아님(국민연금법 제6조)' : '입사한 달: 1일 입사가 아니면 다음 달부터 부과(국민연금법 제17조)') : `기준소득월액 ${won(npsBase)} × ${RATE.nps*100}%` + (npsBase !== f1000(npsRaw) ? ` (상·하한 ${won(lo)}~${won(hi)} 적용)` : '') },
             { key: 'nhi', label: '건강보험', amount: nhi, basis: nhiOn ? `보수월액 ${won(nhiBase)} × 3.595%` : '입사한 달: 1일 입사가 아니면 다음 달부터 부과(국민건강보험법 제69조)' },
-            { key: 'ltc', label: '장기요양보험', amount: ltc, basis: nhiOn ? `건강보험료 ${won(nhi)} × (0.9448% ÷ 7.19%)` : '건강보험료가 부과되지 않는 달' },
-            { key: 'ei', label: '고용보험', amount: ei, support: duru.ei, basis: i.age65new ? '65세 이후 새로 고용: 실업급여 보험료 근로자 부담 없음(고용보험법 제10조)' : `보수 ${won(eiBase)} × 0.9%` },
+            { key: 'ltc', label: '장기요양보험', amount: ltc, basis: nhiOn ? `건강보험료 ${won(nhi)} × (${RATE.ltc}% ÷ 7.19%)` : '건강보험료가 부과되지 않는 달' },
+            { key: 'ei', label: '고용보험', amount: ei, support: duru.ei, basis: i.age65new ? '65세 이후 새로 고용: 실업급여 보험료 근로자 부담 없음(고용보험법 제10조)' : `보수 ${won(eiBase)} × ${+(RATE.ei*100).toFixed(4)}%` },
             { key: 'it', label: '소득세', amount: incomeTax, basis: itBasis + (relief ? ` − 중소기업 취업자 감면 ${won(relief)}` : '') },
             { key: 'lt', label: '지방소득세', amount: localTax, basis: `소득세 ${won(incomeTax)} × 10%` },
         ];
         for (const it2 of items) if (it2.support) it2.amount -= it2.support;
         const deduct = items.reduce((s, x) => s + x.amount, 0);
         const gross = i.total + bonus;
-        if (deduct > gross) W.push('공제액이 지급액보다 큽니다. 급여가 국민연금·건강보험 하한(기준소득월액 41만원 등)보다 적으면 하한이 적용되기 때문입니다. 입력값을 확인하세요.');
+        if (deduct > gross) W.push('공제액이 지급액보다 큽니다. 급여가 국민연금·건강보험 하한보다 적으면 하한이 적용되기 때문입니다. 입력값을 확인하세요.');
 
         // 사업주 부담(참고)
         const ee = {
             nps: npsOn ? Math.floor(npsBase * RATE.nps) - duru.nps : 0,   // 사업주 부담금도 같은 금액·같은 상한(각각 87,400원)
             nhi: nhiOn ? nhi : 0, ltc: nhiOn ? ltc : 0,
-            ei: (() => { const t = f10(eiBase * (i.age65new ? 0 : RATE.ei)) + f10(eiBase * EI_EMPLOYER_EXTRA[i.size || 'lt150']); return t - (duru.ei ? Math.min(f10(t * 0.8), 21160) : 0); })(),
+            ei: (() => { const t = f10(eiBase * (i.age65new ? 0 : RATE.ei)) + f10(eiBase * EI_EMPLOYER_EXTRA[i.size || 'lt150']); return t - (duru.ei ? Math.min(f10(t * RATE.support.ratio), RATE.support.employer) : 0); })(),
             ia: i.iaRate > 0 ? f10(taxablePaid * i.iaRate / 1000) : 0,
         };
         ee.total = ee.nps + ee.nhi + ee.ltc + ee.ei + ee.ia;
@@ -689,19 +701,21 @@ const PayEngine = (() => {
         }
         const lt = i.payUnit === 'daily' ? f10((days ? it / days : 0) * 0.1) * days : f10(it * 0.1);
         const pay = w * days;
+        const RATE=rates(i.year);
+        const [NHI_EMP_MIN,NHI_EMP_MAX]=RATE.healthBounds;
         const ei = i.age65new ? 0 : f10(pay * RATE.ei);
         let nps = 0, nhi = 0, ltc = 0;
-        if (i.insured) {
-            const [lo, hi] = npsBounds(i.month);
+        if (i.insured && pay > 0) {
+            const [lo, hi] = npsBounds(i.month,i.year);
             nps = i.age60 ? 0 : Math.floor(Math.min(hi, Math.max(lo, f1000(pay))) * RATE.nps);
             nhi = Math.min(NHI_EMP_MAX, Math.max(NHI_EMP_MIN, f10(pay * RATE.nhi)));
             ltc = f10(nhi * RATE.ltcOverNhi);
         }
         const items = [
-            { key: 'nps', label: '국민연금', amount: nps, basis: i.insured ? `월 보수 ${won(pay)} 기준 4.75%` : '사업장 가입 대상이 아닌 일용근로' },
+            { key: 'nps', label: '국민연금', amount: nps, basis: i.insured ? `월 보수 ${won(pay)} 기준 ${RATE.nps*100}%` : '사업장 가입 대상이 아닌 일용근로' },
             { key: 'nhi', label: '건강보험', amount: nhi, basis: i.insured ? `월 보수 ${won(pay)} × 3.595%` : '사업장 가입 대상이 아닌 일용근로' },
-            { key: 'ltc', label: '장기요양보험', amount: ltc, basis: i.insured ? '건강보험료 × (0.9448% ÷ 7.19%)' : '-' },
-            { key: 'ei', label: '고용보험', amount: ei, basis: i.age65new ? '65세 이후 새로 고용: 근로자 부담 없음' : `보수 ${won(pay)} × 0.9% (일용근로자도 적용)` },
+            { key: 'ltc', label: '장기요양보험', amount: ltc, basis: i.insured ? `건강보험료 × (${RATE.ltc}% ÷ 7.19%)` : '-' },
+            { key: 'ei', label: '고용보험', amount: ei, basis: i.age65new ? '65세 이후 새로 고용: 근로자 부담 없음' : `보수 ${won(pay)} × ${+(RATE.ei*100).toFixed(4)}% (일용근로자도 적용)` },
             { key: 'it', label: '소득세', amount: it, basis: `(일급 ${won(w)} − 150,000원) × 6% × (1 − 55%) = 하루 ${won(Math.floor(perDay))} × ${days}일` },
             { key: 'lt', label: '지방소득세', amount: lt, basis: '소득세 × 10%' },
         ];
@@ -729,9 +743,9 @@ const PayEngine = (() => {
         const LIMIT = { family: [1, 20], kids: [0, 10], childcareKids: [0, 10], bonusMonths: [1, 12], dDays: [1, 31] };
         const UNIT = { family: '명', kids: '명', childcareKids: '명', bonusMonths: '개월', dDays: '일' };
 
-        const num = (id) => { const v = ($(id).value || '').replace(/[^0-9.]/g, ''); return v ? Number(v) : 0; };
+        const num = (id) => { const v=Number($(id).value.replace(/,/g,'')); return Number.isFinite(v) && v>0 ? v : 0; };
         const chk = (id) => $(id).checked;
-        const setMoney = (id, v) => { $(id).value = v ? Number(v).toLocaleString('ko-KR') : ''; };
+        const setMoney = (id, v) => { $(id).value = Number.isFinite(v) && v>0 ? Number(v).toLocaleString('ko-KR') : ''; };
 
         function ko(n) {               // 3,250,000 → 325만원
             n = Math.round(n || 0);
@@ -746,6 +760,7 @@ const PayEngine = (() => {
         }
         function fmtMoneyInput(el) {
             const raw = el.value, pos = el.selectionStart ?? raw.length;
+            if (/[-−]/.test(raw)) { el.value=''; return; }
             const digitsRight = raw.slice(pos).replace(/[^0-9]/g, '').length;
             const digits = raw.replace(/[^0-9]/g, '').replace(/^0+(?=\d)/, '').slice(0, 13);
             const out = digits ? Number(digits).toLocaleString('ko-KR') : '';
@@ -759,13 +774,18 @@ const PayEngine = (() => {
         }
         function fillMonths() {
             const now = new Date();
-            const def = now.getFullYear() === 2026 ? now.getMonth() + 1 : 10;
+            const def = now.getFullYear() === 2027 ? now.getMonth()+1 : 1;
             for (const id of ['month', 'dMonth']) {
                 const s = $(id); s.innerHTML = '';
-                for (let m = 1; m <= 12; m++) s.insertAdjacentHTML('beforeend', `<option value="${m}" ${m === def ? 'selected' : ''}>2026년 ${m}월분</option>`);
+                // 기존 공유 링크의 1~12는 2026년 지급월이다.
+                for (const y of [2027,2026]) for (let m=1;m<=12;m++) s.insertAdjacentHTML('beforeend', `<option value="${y===2027?m+12:m}" ${y===2027 && m===def?'selected':''}>${y}년 ${m}월분</option>`);
             }
         }
 
+        function period(id) {
+            const n=Number($(id).value);
+            return {year:n>12?2027:2026,month:n>12?n-12:n};
+        }
         function syncUI() {
             press($('modeSeg'), 'data-mode', st.mode);
             const daily = st.mode === 'daily';
@@ -801,7 +821,7 @@ const PayEngine = (() => {
         function gather() {
             const second = chk('secondJob');
             return {
-                month: Number($('month').value), total: monthlyTotal(),
+                ...period('month'), total: monthlyTotal(),
                 meal: st.meal === 'custom' ? num('mealCustom') : Number(st.meal), mealProvided: chk('mealProvided'),
                 car: num('car'), carEligible: chk('carEligible'),
                 childcare: num('childcare'), childcareKids: st.childcareKids,
@@ -887,12 +907,16 @@ const PayEngine = (() => {
 
         function recalc() {
             syncUI();
+            const {year,month}=period(st.mode==='daily'?'dMonth':'month');
+            $('payYear').textContent=year;
+            $('familyLimit').textContent=year===2027?'300만원 이하(근로소득만 있으면 총급여 750만원 이하)':'100만원 이하(근로소득만 있으면 총급여 500만원 이하)';
+            $('payBasis').textContent=(year===2027?'2027년 기준 · 국민연금 5%, 건강보험 3.595%. 건강보험 상·하한, 장기요양·고용보험, 두루누리와 7월 이후 연금 상·하한은 2027년 고시 확정 전, 2026년 기준으로 계산한 참고 금액입니다. 장기요양 0.9994%와 고용보험 1.0%(근로자)가 예고대로 확정되면 두 보험료를 부담하는 근로자가 실제로 받는 돈은 이 금액보다 줄어듭니다.':'2026년 기준 · 국민연금 4.75%.') + (st.mode==='daily'?'':' 간이세액표는 2026.2.27. 개정 표 기준(2026년 1~2월은 종전 자녀 공제). 개정되면 달라지며 연말정산 자녀 나이 기준과 다를 수 있습니다.');
             $('amountKo').textContent = ko(num('amount'));
             if (st.mode === 'year') $('yearToMonth').textContent = won(monthlyTotal());
             if (st.mode === 'daily') {
                 $('dWageKo').textContent = ko(num('dWage'));
-                const r = PayEngine.calcDaily({ month: Number($('dMonth').value), wage: num('dWage'), days: st.dDays, payUnit: st.dPay, insured: chk('dInsured'), age60: chk('dAge60'), age65new: chk('dAge65new') });
-                renderResult(r, `일당 ${st.dDays}일분 실수령액`);
+                const r = PayEngine.calcDaily({ year,month, wage: num('dWage'), days: st.dDays, payUnit: st.dPay, insured: chk('dInsured'), age60: chk('dAge60'), age65new: chk('dAge65new') });
+                renderResult(r, `${year}년 ${month}월 일당 ${st.dDays}일분 실수령액`);
                 renderMsgs(r.warnings, r.notes);
                 $('ntLine').classList.add('hide');
                 saveHash();
@@ -911,11 +935,11 @@ const PayEngine = (() => {
                     sum.gross += rr.gross; sum.deduct += rr.deduct; sum.net += rr.net;
                     rr.items.forEach((x, k) => { sum.items[k].amount += x.amount; });
                 }
-                sum.items.forEach(x => x.basis = '2026년 1~12월을 같은 조건으로 계산해 더한 금액입니다. 상여와 입사·퇴사 달은 빼고, 국민연금 상·하한(7월 변경)과 자녀 공제액(3월 변경)은 달마다 반영했습니다.');
+                sum.items.forEach(x => x.basis = `${i.year}년 1~12월을 같은 조건으로 계산해 더한 금액입니다. 상여와 입사·퇴사 달은 제외하고 각 달의 연금 상·하한과 자녀 공제를 반영했습니다.`);
                 renderResult(sum, '1년 예상 실수령액 (상여 제외)', true);
                 renderMsgs([], ['매달 떼는 소득세는 미리 내는 세금이라, 다음 해 2월 연말정산에서 실제 공제(의료비·카드·보험료 등)에 따라 돌려받거나 더 낼 수 있습니다.']);
             } else {
-                renderResult(r, `2026년 ${i.month}월 예상 실수령액`);
+                renderResult(r, `${i.year}년 ${i.month}월 예상 실수령액`);
                 renderMsgs(r.warnings, r.notes);
             }
             const nl = $('ntLine');
@@ -1010,7 +1034,7 @@ const PayEngine = (() => {
             ['식대 20만원이 넘는데 다 비과세인가요', '식대는 월 20만원까지만 비과세이고, 회사가 구내식당 등 현물 식사도 주면 식대는 전액 과세됩니다. 비과세 금액은 4대보험료 계산에서도 빠지므로 한도를 넘으면 보험료도 함께 올라갑니다.'],
             ['입사한 달에 4대보험이 안 빠졌어요', '1일에 입사하지 않았다면 국민연금·건강보험은 입사 다음 달부터 부과됩니다(국민연금법 제17조, 국민건강보험법 제69조). 국민연금은 본인이 원하면 입사한 달부터 낼 수 있습니다. 고용보험은 실제 받은 보수에 매깁니다.'],
             ['퇴직금 포함 연봉이라는데 월급이 적어요', '연봉을 13으로 나눠 1/13을 퇴직금 몫으로 떼는 방식입니다. 퇴직금을 매월 나눠 주기로 한 약정은 원칙적으로 퇴직금 지급의 효력이 없으므로(대법원 2010. 5. 20. 선고 2007다90760 전원합의체 판결), 퇴직할 때 법정 퇴직금을 따로 확인해야 합니다.'],
-            ['3월부터 소득세가 줄었어요', '2026년 3월 1일부터 간이세액표의 8세 이상 20세 이하 자녀 공제액이 올랐습니다(1명 12,500원 → 20,830원, 2명 29,160원 → 45,830원). 지급 월을 1~2월로 바꾸면 종전 금액으로 계산됩니다.'],
+            ['3월부터 소득세가 줄었어요', '2026년 3월 1일부터 간이세액표의 8세 이상 20세 이하 자녀 공제액이 올랐습니다(1명 12,500원 → 20,830원, 2명 29,160원 → 45,830원). 지급 월을 2026년 1~2월로 바꾸면 종전 금액으로 계산됩니다.'],
             ['두루누리 지원을 받는데 공제가 그대로예요', '두루누리는 회사가 보험료를 기한 안에 완납하면 다음 달 고지 보험료에서 지원금을 빼 주는 방식이라, 회사가 급여에서 공제하는 시점과 한 달 어긋날 수 있습니다. 지원금에는 월 상한(국민연금 87,400원, 고용보험 근로자 16,560원)이 있고 예산 범위 안에서 지원되므로, 보험료가 80%만큼 그대로 줄지 않을 수 있습니다.'],
             ['청년 감면을 받는데 세금이 0원이 아니에요', '중소기업 취업자 감면은 소득세의 90%(또는 70%)만 줄여 주고 1년에 200만원까지입니다. 회사에 감면 신청서를 내야 매월 원천징수에 반영됩니다(조세특례제한법 제30조).'],
         ];

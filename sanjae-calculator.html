@@ -1719,9 +1719,10 @@
     }
 
     function handleMoneyInput(inputEl) {
-      const rawVal = inputEl.value.replace(/[^0-9]/g, '');
-      const num = parseFloat(rawVal) || 0;
-      inputEl.value = num > 0 ? num.toLocaleString('ko-KR') : '';
+      const raw = inputEl.value.replace(/[,\s원]/g, '');
+      const match = /^(\d+)(\.\d{0,2})?$/.exec(raw);
+      const num = match && Number.isSafeInteger(Number(match[1])) ? Number(raw) : 0;
+      inputEl.value = num > 0 ? Number(match[1]).toLocaleString('ko-KR') + (match[2] || '') : '';
       updateReader(inputEl.id, num);
       calculateAll();
     }
@@ -2628,6 +2629,7 @@
       const spokenSummary = document.getElementById('disp-spoken-summary').innerText;
 
       return `[산재 직업병 예상 보상금 모의계산 결과]
+• ${document.getElementById('sjBasis').textContent}
 • 한 줄 요약: ${spokenSummary}
 • 하루 평균 임금: ${dailyWage}원 (${lastWageMethodLabel || '입력값 기준'})
 • 치료 기간 휴업급여: ${leaveTotal}

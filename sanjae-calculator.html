@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>산재 직업병 보상금(휴업·장해급여) 예상 계산기</title>
+  <title>2027년 산재 직업병 보상금(휴업·장해급여) 예상 계산기 (2026년 선택 가능)</title>
+  <meta name="description" content="2027년·2026년 산재 휴업급여와 장해급여를 날짜별로 계산합니다. 최고 보상기준은 2027년 확정 전 참고 금액입니다.">
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Font Awesome for clean icons -->
@@ -353,12 +354,12 @@
                 <span class="text-xs px-2.5 py-1 bg-slate-200 rounded-lg text-slate-700 font-semibold group-open:hidden">열기</span>
               </summary>
               <div class="mt-4 pt-3 border-t border-slate-200 text-sm text-slate-600 space-y-2 leading-relaxed">
-                <div>• <strong>2026년 최고 보상기준금액:</strong> 268,299원/일 (고용노동부고시 제2025-84호)</div>
-                <div>• <strong>2026년 최저 보상기준금액:</strong> 82,560원/일 (휴업급여·상병보상연금에는 적용하지 않음: 산재보험법 제36조 제7항 단서)</div>
+                <div>• 최고 보상기준: 2026년 268,299원/일(고시 제2025-84호). 2027년 미확정</div>
+                <div>• <strong>최저 보상기준금액:</strong> 2027년 85,600원, 2026년 82,560원/일 (휴업급여·상병보상연금에는 적용하지 않음: 산재보험법 제36조 제7항 단서)</div>
                 <div class="pt-2 border-t border-slate-200 flex items-center justify-between">
-                  <span>• <strong>2026년 1일 최저임금액(8시간):</strong></span>
+                  <span>• <strong>요양 시작일의 1일 최저임금액(8시간):</strong></span>
                   <div class="inline-flex items-center gap-1">
-                    <input type="number" id="inp-min-wage-day" value="82560" oninput="calculateAll()" class="w-28 text-right bg-white border border-slate-300 rounded px-2 py-1 text-sm font-bold text-slate-800">
+                    <input type="number" id="inp-min-wage-day" value="85600" readonly oninput="calculateAll()" class="w-28 text-right bg-white border border-slate-300 rounded px-2 py-1 text-sm font-bold text-slate-800">
                     <span>원</span>
                   </div>
                 </div>
@@ -471,6 +472,10 @@
                 </div>
                 <input type="hidden" id="inp-leave-start-date">
               </div>
+              <label class="block font-bold">장해급여 기준일(치유일)
+                <input id="cureDate" type="date" onchange="calculateAll()" class="block w-full border rounded-xl p-2">
+                <small>비우면 요양 시작일에서 입력 일수만큼 연속으로 쉰 마지막 날로 추정합니다.</small>
+              </label>
 
               <!-- Friendly Question Checkboxes -->
               <div class="space-y-3 pt-2 border-t border-slate-200">
@@ -657,6 +662,7 @@
 
             <!-- Grand Total Display (F-2: Roughly in Man-won) -->
             <div class="bg-white/5 rounded-2xl p-5 border border-white/10 text-center space-y-1">
+              <p id="sjBasis" class="text-sm"></p>
               <span class="text-base text-slate-300 font-semibold"><span id="disp-total-label">휴업급여 + 장해일시금 합산 예상액</span></span>
               <div class="text-4xl sm:text-5xl font-black text-emerald-400 tracking-tight" id="disp-total-manwon">
                 0만 원
@@ -1570,7 +1576,7 @@
       </div>
     </section>
     <p id="office-footer-info" class="hidden font-bold text-slate-800"></p>
-    <p>※ 이 계산기는 2026년 법령·고시(고용노동부고시 제2025-84호 최고·최저 보상기준금액, 제2025-90호 통상근로계수)를 기준으로 한 모의계산이며, 실제 보험급여는 근로복지공단의 조사·결정에 따릅니다.</p>
+    <p>※ 이 계산기는 2027년 최저임금(고시 제2026-60호) 및 2026년 법령·고시(고용노동부고시 제2025-84호 최고·최저 보상기준금액, 제2025-90호 통상근로계수)를 기준으로 한 모의계산이며, 실제 보험급여는 근로복지공단의 조사·결정에 따릅니다.</p>
   </footer>
 
   <!-- F-1: Mobile Bottom Fixed Bar (sm:hidden) -->
@@ -1600,6 +1606,14 @@
       DAILY_COEF: 0.73        // 통상근로계수 (고용노동부고시 제2025-90호, 2026. 1. 1. 시행)
     };
 
+    const SJ = {2026:STATUTORY_2026,2027:{MAX_DAILY:null,MIN_DAILY:85600,MIN_80_PERCENT:68480,DAILY_COEF:0.73}};
+    function dailyBenefit(wage, year) {
+      const {MIN_DAILY:min, MIN_80_PERCENT:threshold, MAX_DAILY:max}=SJ[year];
+      const w=Math.min(wage,max ?? SJ[2026].MAX_DAILY);
+      if(w*0.7>threshold) return [w*0.7,'제52조(70%)',1];
+      if(w*0.9>threshold) return [threshold,`제54조제1항 단서(${formatKRW(threshold)}원)`,3];
+      return [Math.max(w*0.9,min),'제54조제2항(최저임금 보정)',2];
+    }
     // [산재보험법 별표 1] 고령자의 휴업급여 지급기준 (제55조 관련) 비율 상수 — 2026. 10. 법령 원문 대조 완료
     // r1: 제52조 대상(×66/70…50/70), r2: 제54조 제1항 본문·제2항 대상(×86/90…70/90), r3: 제54조 제1항 단서 대상(최저보상기준×80%×86/90…)
     const AGED_TABLE = {
@@ -1883,21 +1897,35 @@
           lastWageMethodLabel = '공단 결정 통지서의 평균임금';
         }
 
-        // 1. 휴업급여용 평균임금 W 산정: 최고 보상기준금액만 적용, 최저는 적용 제외 (법 제36조 제7항 단서)
+        const start=parseCalendarDate(document.getElementById('inp-leave-start-date').value);
+        const daysInput=document.getElementById('inp-leave-days');
+        const leaveDays=daysInput.validity.valid ? Number(daysInput.value) : 0;
+        const first=start?.getUTCFullYear() || 2027;
+        const end=start ? new Date(+start+Math.max(0,leaveDays-1)*86400000) : null;
+        const last=end?.getUTCFullYear() || first;
+        const cure=parseCalendarDate(document.getElementById('cureDate').value) || end;
+        const dy=cure?.getUTCFullYear() || first;
+        const valid=start && SJ[first] && SJ[last] && SJ[dy] && cure>=start && daysInput.validity.valid;
+        if(!valid) rawDailyWage=0;
+        const limit=SJ[first]?.MAX_DAILY ?? SJ[2026].MAX_DAILY;
+        const disabilityMax=SJ[dy]?.MAX_DAILY ?? SJ[2026].MAX_DAILY;
+        document.getElementById('inp-min-wage-day').value=SJ[first]?.MIN_DAILY ?? '';
+        const basis=valid ? `휴업 ${first===last?first:'2026~2027'}년 · 장해 ${dy}년 기준. 최저 보상기준: ${[...new Set([first,last,dy])].sort().map(y=>`${y}년 ${formatKRW(SJ[y].MIN_DAILY)}원`).join(', ')}. 최고 268,299원${last===2027||dy===2027?'은 2027년 고시 확정 전, 2026년 기준으로 계산한 참고 금액입니다.':'.'}` : '요양일과 치유일을 2026~2027년 범위로 확인하세요. 치유일은 시작일 이후, 일수는 0~3,650 사이 정수로 입력하세요.';
+        document.getElementById('sjBasis').textContent=basis;
         let wageForLeave = rawDailyWage;
-        let capNote = rawDailyWage > 0 ? "2026년 법정 기준 내 정상" : "월급 또는 일당을 입력하시면 계산됩니다";
+        let capNote = rawDailyWage > 0 ? "최고 기준 이내" : "월급 또는 일당을 입력하시면 계산됩니다";
 
-        if (wageForLeave > STATUTORY_2026.MAX_DAILY) {
-          wageForLeave = STATUTORY_2026.MAX_DAILY;
-          capNote = `최고 보상한도 상한 적용 (${formatKRW(STATUTORY_2026.MAX_DAILY)}원)`;
+        if (wageForLeave > limit) {
+          wageForLeave = limit;
+          capNote = `최고 보상한도 상한 적용 (${formatKRW(limit)}원)`;
         }
 
         // 장해급여용 평균임금 산정: 최고 및 최저 보상기준금액 모두 적용 (법 제36조 제7항 본문)
         let wageForDisability = rawDailyWage;
-        if (wageForDisability > STATUTORY_2026.MAX_DAILY) {
-          wageForDisability = STATUTORY_2026.MAX_DAILY;
-        } else if (wageForDisability < STATUTORY_2026.MIN_DAILY && wageForDisability > 0) {
-          wageForDisability = STATUTORY_2026.MIN_DAILY;
+        if (wageForDisability > disabilityMax) {
+          wageForDisability = disabilityMax;
+        } else if (wageForDisability < (SJ[dy]?.MIN_DAILY ?? 0) && wageForDisability > 0) {
+          wageForDisability = (SJ[dy]?.MIN_DAILY ?? 0);
         }
 
         // DOM 표기 (평균임금)
@@ -1906,10 +1934,6 @@
         document.getElementById('disp-item-daily-wage').innerText = rawDailyWage > 0 ? `${formatKRW(wageForLeave)} 원` : '0 원';
 
         // 2. 휴업급여 계산 (법 제52조, 제54조, 제55조, 별표 1, 시행령 제51조)
-        const minWagePerDay = parseFloat(document.getElementById('inp-min-wage-day').value) || 82560;
-        const basicLeaveRate = 0.70;
-        const leaveDaysVal = document.getElementById('inp-leave-days').value;
-        const leaveDays = parseInt(leaveDaysVal) || 0;
         const alert3Day = document.getElementById('leave-3day-alert');
         const alertLongterm = document.getElementById('leave-longterm-alert');
         const graceNoteEl = document.getElementById('disp-aged-grace-note');
@@ -1933,40 +1957,9 @@
           graceNoteEl.classList.add('hidden');
           calcDetailsExplanation.push("월급 또는 일당을 입력하시면 치료 기간에 따른 휴업급여와 장해급여 계산 상세 내역이 표시됩니다.");
         } else {
-          // A. 기준 기본 1일 휴업급여 유형 판정
-          const basicLeaveDaily = wageForLeave * basicLeaveRate; // W * 70%
-          let baseRuleType = 'rule52';
-          let standardDailyPay = 0;
-          let standardRuleLabel = "";
-
-          if (basicLeaveDaily <= STATUTORY_2026.MIN_80_PERCENT) {
-            const ninetyPercentWage = wageForLeave * 0.90;
-
-            if (ninetyPercentWage <= STATUTORY_2026.MIN_80_PERCENT) {
-              baseRuleType = 'rule54_1_main';
-              let appliedAmount = ninetyPercentWage;
-              standardRuleLabel = "제54조제1항본문(90%)";
-
-              if (appliedAmount < minWagePerDay) {
-                appliedAmount = minWagePerDay;
-                standardRuleLabel = "제54조제2항(최저임금보정)";
-              }
-              standardDailyPay = appliedAmount;
-            } else {
-              baseRuleType = 'rule54_1_proviso';
-              standardDailyPay = STATUTORY_2026.MIN_80_PERCENT;
-              standardRuleLabel = "제54조제1항단서(66,048원)";
-            }
-          } else {
-            baseRuleType = 'rule52';
-            standardDailyPay = basicLeaveDaily;
-            standardRuleLabel = "제52조본문(70%)";
-          }
-
-          leaveDailyPay = standardDailyPay;
-          leaveRuleLabel = standardRuleLabel;
-          calcDetailsExplanation.push(`• 평균임금 산정 방식: ${lastWageMethodLabel} → 1일 ${formatKRW(rawDailyWage)}원${rawDailyWage > STATUTORY_2026.MAX_DAILY ? ` (최고 보상기준 ${formatKRW(STATUTORY_2026.MAX_DAILY)}원 적용)` : ''}`);
-          calcDetailsExplanation.push(`• 1일 기준 휴업급여: 하루 평균 임금(${formatKRW(wageForLeave)}원) × 기준 적용 = 1일 ${formatKRW(standardDailyPay)}원 [근거: ${standardRuleLabel}]`);
+          [leaveDailyPay,leaveRuleLabel]=dailyBenefit(rawDailyWage,first);
+          calcDetailsExplanation.push(`• 평균임금 산정 방식: ${lastWageMethodLabel} → 1일 ${formatKRW(rawDailyWage)}원${rawDailyWage > limit ? ` (최고 보상기준 ${formatKRW(limit)}원 적용)` : ''}`);
+          calcDetailsExplanation.push(basis);
 
           // B. 날짜 및 고령자 감액/유예 구간 산정
           const birthDateStr = document.getElementById('inp-birth-date').value;
@@ -1981,93 +1974,37 @@
             graceNoteEl.classList.add('hidden');
           }
 
-          if (birthDateStr && leaveStartDateStr && leaveDays > 0) {
-            const birthDate = new Date(birthDateStr);
-            const leaveStartDate = new Date(leaveStartDateStr);
-
-            const graceEndDate = new Date(leaveStartDate);
-            graceEndDate.setFullYear(graceEndDate.getFullYear() + 2);
-
-            let pre61Days = 0;
-            let post61Days = 0;
-            let graceAppliedDays = 0;
-
-            const agedBreakdown = { 61: 0, 62: 0, 63: 0, 64: 0, 65: 0 };
-
-            for (let i = 0; i < leaveDays; i++) {
-              const curDate = new Date(leaveStartDate);
-              curDate.setDate(curDate.getDate() + i);
-
-              let age = curDate.getFullYear() - birthDate.getFullYear();
-              const monthDiff = curDate.getMonth() - birthDate.getMonth();
-              if (monthDiff < 0 || (monthDiff === 0 && curDate.getDate() < birthDate.getDate())) {
-                age--;
-              }
-
-              if (age < 61) {
-                pre61Days++;
-                totalLeavePay += standardDailyPay;
-              } else {
-                post61Days++;
-                if (isGraceEligible && curDate < graceEndDate) {
-                  graceAppliedDays++;
-                  totalLeavePay += standardDailyPay;
-                } else {
-                  const ageKey = age >= 65 ? 65 : age;
-                  agedBreakdown[ageKey]++;
-                  const ratios = AGED_TABLE[ageKey];
-
-                  let agedDaily = 0;
-                  if (baseRuleType === 'rule52') {
-                    const case1Val = standardDailyPay * ratios.r1;
-                    const case3Val = STATUTORY_2026.MIN_80_PERCENT * ratios.r3;
-                    agedDaily = Math.max(case1Val, case3Val);
-                  } else if (baseRuleType === 'rule54_1_main') {
-                    agedDaily = standardDailyPay * ratios.r2;
-                  } else {
-                    agedDaily = STATUTORY_2026.MIN_80_PERCENT * ratios.r3;
-                  }
-                  totalLeavePay += agedDaily;
+          const birth=parseCalendarDate(birthDateStr);
+          const graceEnd=new Date(+start);
+          graceEnd.setUTCFullYear(first+2);
+          const groups=new Map();
+          for(let i=0;i<leaveDays;i++) {
+            const date=new Date(+start+i*86400000), year=date.getUTCFullYear();
+            const [base,rule,type]=dailyBenefit(rawDailyWage,year);
+            let pay=base, label='';
+            if(birth){
+              const beforeBirthday=date.toISOString().slice(5,10)<birthDateStr.slice(5);
+              const age=year-birth.getUTCFullYear()-Number(beforeBirthday);
+              if(age>=61){
+                const key=Math.min(age,65), r=AGED_TABLE[key];
+                if(isGraceEligible && date<graceEnd) label=' · 감액 유예';
+                else {
+                  label=` · 만 ${key}세${key===65?' 이상':''} 감액`;
+                  const alt=SJ[year].MIN_80_PERCENT*r.r3;
+                  pay=type===1?Math.max(base*r.r1,alt):type===2?base*r.r2:alt;
                 }
+                lastCalculatedAgedSummary='(고령자 감액·유예 고려)';
               }
             }
-
-            const detailLines = [];
-            if (pre61Days > 0) {
-              detailLines.push(`만 61세 도래 전 ${pre61Days}일 × ${formatKRW(standardDailyPay)}원`);
-            }
-            if (graceAppliedDays > 0) {
-              detailLines.push(`61세 이후 유예 ${graceAppliedDays}일 × ${formatKRW(standardDailyPay)}원 (2년 유예)`);
-            }
-            for (let a = 61; a <= 65; a++) {
-              if (agedBreakdown[a] > 0) {
-                const label = a === 65 ? "65세 이후" : `${a}세`;
-                const r = AGED_TABLE[a];
-                let dailyAgedVal = 0;
-                if (baseRuleType === 'rule52') {
-                  dailyAgedVal = Math.max(standardDailyPay * r.r1, STATUTORY_2026.MIN_80_PERCENT * r.r3);
-                } else if (baseRuleType === 'rule54_1_main') {
-                  dailyAgedVal = standardDailyPay * r.r2;
-                } else {
-                  dailyAgedVal = STATUTORY_2026.MIN_80_PERCENT * r.r3;
-                }
-                detailLines.push(`만 ${label} 구간 ${agedBreakdown[a]}일 × ${formatKRW(dailyAgedVal)}원`);
-              }
-            }
-
-            leaveDetailHtml = detailLines.join("<br>");
-            if (post61Days > 0) {
-              lastCalculatedAgedSummary = `(만 61세 이후 치료 ${post61Days}일 포함: ${isGraceEligible ? '2년 유예 및 ' : ''}고령자 감액 규정 반영)`;
-              calcDetailsExplanation.push(`• 고령자 감액 내역: 만 61세 이후 ${post61Days}일 기간에 대해 연령별 법정 감액 비율이 적용되었습니다.`);
-            }
-
-          } else {
-            totalLeavePay = standardDailyPay * leaveDays;
-            leaveDetailHtml = `1일당 ${formatKRW(standardDailyPay)}원 × ${leaveDays}일`;
-            if (leaveDays > 0) {
-              leaveDetailHtml += `<br><span class="text-xs text-slate-300">생년월일을 넣으시면 61세 이후 감액 여부가 자동 반영됩니다</span>`;
-            }
+            if(!i) leaveDailyPay=pay;
+            totalLeavePay+=pay;
+            const key=`${year}년 ${rule}${label} · ${formatKRW(pay)}원`;
+            groups.set(key,(groups.get(key)||0)+1);
           }
+          leaveDetailHtml=Array.from(groups,([label,n])=>`${label} × ${n}일`).join('<br>');
+          if(!birth) leaveDetailHtml+='<br>생년월일 미입력: 고령자 감액 미반영';
+          if(groups.size>1) leaveRuleLabel='기간별 적용';
+          calcDetailsExplanation.push(leaveDetailHtml);
 
           // 취업하지 못한 기간 3일 이내 불지급 (법 제52조 단서)
           if (leaveDays <= 3) {
@@ -2188,7 +2125,7 @@
         }
 
         lastCalc = {
-          rawDailyWage, wageForLeave, wageForDisability,
+          basis, valid, rawDailyWage, wageForLeave, wageForDisability,
           leaveDays, leaveDailyPay, leaveRuleLabel, totalLeavePay, monthlyLeaveApprox, leaveDetailHtml,
           agedSummary: lastCalculatedAgedSummary,
           selectedGrade, gradeInfo, isPensionMode, annualPension, disabilityTotal
@@ -2224,6 +2161,7 @@
     function renderLeaveResult() {
       const card = document.getElementById('leave-result-card');
       const c = lastCalc;
+      if(c && !c.valid){card.textContent=c.basis;return false;}
       if (!c || c.rawDailyWage <= 0) {
         card.innerHTML = needInputCard('amber', '1단계에서 월급(또는 일당)을 먼저 입력해 주세요.', 'step-1', '1단계');
         return false;
@@ -2234,8 +2172,9 @@
       }
       const notPaid = c.leaveDays <= 3;
       const rows = [
+        `<p class="text-sm text-slate-700">${c.basis}</p>`,
         receiptRow('하루 평균임금', `${formatKRW(c.wageForLeave)}원`),
-        receiptRow('하루 휴업급여', notPaid ? '-' : `${formatKRW(c.leaveDailyPay)}원`),
+        receiptRow('첫날 휴업급여', notPaid ? '-' : `${formatKRW(c.leaveDailyPay)}원`),
         receiptRow('일 못 한 기간', `${c.leaveDays.toLocaleString()}일 (약 ${Math.round(c.leaveDays / 30 * 10) / 10}개월)`),
       ];
       if (!notPaid && c.monthlyLeaveApprox > 0) rows.push(receiptRow('한 달에 약', `${formatKRW(c.monthlyLeaveApprox)}원`));
@@ -2266,6 +2205,7 @@
     function renderDisabilityResult() {
       const card = document.getElementById('disability-result-card');
       const c = lastCalc;
+      if(c && !c.valid){card.textContent=c.basis;return false;}
       if (!c || c.rawDailyWage <= 0) {
         card.innerHTML = needInputCard('amber', '1단계에서 월급(또는 일당)을 먼저 입력해 주세요. 장해급여도 하루 평균임금으로 계산합니다.', 'step-1', '1단계');
         return false;
@@ -2275,8 +2215,9 @@
         return false;
       }
       const g = c.gradeInfo;
-      const minApplied = c.rawDailyWage < STATUTORY_2026.MIN_DAILY;
+      const minApplied = c.rawDailyWage < c.wageForDisability;
       const rows = [
+        `<p class="text-sm text-slate-700">${c.basis}</p>`,
         receiptRow('장해 등급', g.name, true),
         receiptRow('하루 평균임금', `${formatKRW(c.wageForDisability)}원${minApplied ? '<br><span class="text-sm font-bold text-indigo-700">(최저 보상기준금액 적용)</span>' : ''}`),
         receiptRow('지급 방식', c.isPensionMode ? '매달 연금으로 평생' : '한 번에 목돈(일시금)'),
@@ -2478,7 +2419,7 @@
 
     // D-5 Date Dropdown Generators
     function initDateDropdowns() {
-      const curYear = new Date().getFullYear();
+      const curYear = 2027;
       
       const bYear = document.getElementById('sel-birth-year');
       const bMonth = document.getElementById('sel-birth-month');
@@ -2491,12 +2432,11 @@
       // Birth years: 1940 ~ 2010
       for (let y = 2010; y >= 1940; y--) {
         const opt = new Option(`${y}년`, y);
-        if (y === 1965) opt.selected = true; // 1965 default visible
         bYear.add(opt);
       }
 
       // Leave start years: curYear - 5 ~ curYear + 1
-      for (let y = curYear + 1; y >= curYear - 5; y--) {
+      for (let y = curYear; y >= 2026; y--) {
         const opt = new Option(`${y}년`, y);
         if (y === curYear) opt.selected = true;
         lYear.add(opt);
@@ -2514,10 +2454,7 @@
         lDay.add(new Option(`${d}일`, d));
       }
 
-      // Default leave start to today
-      const today = new Date();
-      lMonth.value = today.getMonth() + 1;
-      lDay.value = today.getDate();
+      lMonth.value = 1; lDay.value = 1;
 
       syncBirthDate();
       syncLeaveDate();
@@ -2535,9 +2472,9 @@
       const year = document.getElementById(`sel-${prefix}-year`);
       const month = document.getElementById(`sel-${prefix}-month`);
       const day = document.getElementById(`sel-${prefix}-day`);
-      const previousDay = Number(day.value) || 1;
+      const previousDay = Number(day.value) || (prefix==='birth'?0:1);
       const maxDay = new Date(Date.UTC(Number(year.value), Number(month.value), 0)).getUTCDate();
-      day.innerHTML = '';
+      day.innerHTML = prefix==='birth' && !previousDay ? '<option value="">일</option>' : '';
       for (let d = 1; d <= maxDay; d++) day.add(new Option(`${d}일`, d));
       day.value = String(Math.min(previousDay, maxDay));
       const dateText = `${year.value}-${String(month.value).padStart(2, '0')}-${String(day.value).padStart(2, '0')}`;

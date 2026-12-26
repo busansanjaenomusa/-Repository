@@ -449,14 +449,19 @@ const PayEngine = (() => {
     const f10 = (v) => Math.floor(v / 10 + 1e-9) * 10;          // 10원 미만 절사
     const f1000 = (v) => Math.floor(v / 1000) * 1000;           // 천원 미만 절사
 
-    const RATE = {
-        nps: {2026: 0.0475, 2027: 0.05},
-        nhi: 0.03595,            // 건강보험 근로자 3.595% (총 7.19%)
-        ltcOverNhi: 0.9448 / 7.19, // 장기요양 = 건강보험료 × 0.9448% ÷ 7.19%
-        ei: 0.009,               // 고용보험(실업급여) 근로자 0.9%
+    // 공포 전인 항목은 null로 두고 직전 연도 참고값으로만 계산한다.
+    const insurance = {
+        2026: {nps:0.0475, nhi:0.03595, healthBounds:[10080,4591740], ltc:0.9448, ei:0.009,
+               support:{threshold:2700000, ratio:0.8, pension:87400, worker:16560, employer:21160}},
+        2027: {nps:0.05, nhi:0.03595, healthBounds:null, ltc:null, ei:null, support:null}
     };
+    function rates(year=2026) {
+        const row=insurance[year];
+        const resolved=Object.fromEntries(Object.entries(row).map(([k,v])=>[k,v ?? insurance[2026][k]]));
+        resolved.ltcOverNhi=resolved.ltc/(resolved.nhi*200);
+        return resolved;
+    }
     const EI_EMPLOYER_EXTRA = { lt150: 0.0025, priority: 0.0045, lt1000: 0.0065, ge1000: 0.0085 };
-    const NHI_EMP_MIN = 10080, NHI_EMP_MAX = 4591740;
     const bounds = {2026:[[400000,6370000],[410000,6590000]],2027:[[410000,6590000],null]};
     const npsBounds = (month,year=2026) => bounds[year][month<=6?0:1] || bounds[2026][1];
 
@@ -603,7 +608,9 @@ const PayEngine = (() => {
         const [lo, hi] = npsBounds(month,i.year);
         const npsRaw = i.npsBase > 0 ? i.npsBase : taxable;
         const npsBase = Math.min(hi, Math.max(lo, f1000(npsRaw)));
-        let nps = npsOn ? Math.floor(npsBase * RATE.nps[i.year || 2026]) : 0;   // 기준소득월액이 천원 단위라 원 단위까지 나옴
+        const RATE=rates(i.year);
+        const [NHI_EMP_MIN,NHI_EMP_MAX]=RATE.healthBounds;
+        let nps = npsOn ? Math.floor(npsBase * RATE.nps) : 0;   // 기준소득월액이 천원 단위라 원 단위까지 나옴
 
         const nhiBase = i.nhiBase > 0 ? i.nhiBase : taxable;
         let nhi = nhiOn ? Math.min(NHI_EMP_MAX, Math.max(NHI_EMP_MIN, f10(nhiBase * RATE.nhi))) : 0;
@@ -616,11 +623,12 @@ const PayEngine = (() => {
         // 두루누리: 보험료의 80%, 월 상한 국민연금 87,400원·고용보험 근로자 16,560원/사업주 21,160원 (2026년 운영지침)
         let duru = { nps: 0, ei: 0 };
         if (i.durunuri) {
-            if (npsRaw >= 2700000) W.push('두루누리는 월평균보수(국민연금은 기준소득월액) 270만원 미만인 근로자만 지원 대상이라 이번 계산에 반영하지 않았습니다.');
-            else {
-                duru.nps = Math.min(Math.floor(nps * 0.8), 87400);
-                duru.ei = Math.min(f10(ei * 0.8), 16560);
-            }
+            const s=RATE.support;
+            if(npsRaw<s.threshold) duru.nps=Math.min(Math.floor(nps*s.ratio),s.pension);
+            else W.push('국민연금 기준소득월액이 지원 기준 이상이라 연금 지원은 제외했습니다.');
+            if(taxable<s.threshold) duru.ei=Math.min(f10(ei*s.ratio),s.worker);
+            else W.push('고용보험 월평균보수 추정액이 지원 기준 이상이라 고용보험 지원은 제외했습니다.');
+            N.push('두루누리 고용보험의 월평균보수는 상여를 제외한 이번 달 과세 급여로 추정합니다. 실제 신고액을 확인하세요.');
         }
 
         // 3) 소득세
@@ -652,10 +660,10 @@ const PayEngine = (() => {
         const localTax = f10(incomeTax * 0.1);
 
         const items = [
-            { key: 'nps', label: '국민연금', amount: nps, support: duru.nps, basis: !npsOn ? (i.age60 ? '만 60세 이상: 사업장 의무가입 대상 아님(국민연금법 제6조)' : '입사한 달: 1일 입사가 아니면 다음 달부터 부과(국민연금법 제17조)') : `기준소득월액 ${won(npsBase)} × ${RATE.nps[i.year || 2026]*100}%` + (npsBase !== f1000(npsRaw) ? ` (상·하한 ${won(lo)}~${won(hi)} 적용)` : '') },
+            { key: 'nps', label: '국민연금', amount: nps, support: duru.nps, basis: !npsOn ? (i.age60 ? '만 60세 이상: 사업장 의무가입 대상 아님(국민연금법 제6조)' : '입사한 달: 1일 입사가 아니면 다음 달부터 부과(국민연금법 제17조)') : `기준소득월액 ${won(npsBase)} × ${RATE.nps*100}%` + (npsBase !== f1000(npsRaw) ? ` (상·하한 ${won(lo)}~${won(hi)} 적용)` : '') },
             { key: 'nhi', label: '건강보험', amount: nhi, basis: nhiOn ? `보수월액 ${won(nhiBase)} × 3.595%` : '입사한 달: 1일 입사가 아니면 다음 달부터 부과(국민건강보험법 제69조)' },
-            { key: 'ltc', label: '장기요양보험', amount: ltc, basis: nhiOn ? `건강보험료 ${won(nhi)} × (0.9448% ÷ 7.19%)` : '건강보험료가 부과되지 않는 달' },
-            { key: 'ei', label: '고용보험', amount: ei, support: duru.ei, basis: i.age65new ? '65세 이후 새로 고용: 실업급여 보험료 근로자 부담 없음(고용보험법 제10조)' : `보수 ${won(eiBase)} × 0.9%` },
+            { key: 'ltc', label: '장기요양보험', amount: ltc, basis: nhiOn ? `건강보험료 ${won(nhi)} × (${RATE.ltc}% ÷ 7.19%)` : '건강보험료가 부과되지 않는 달' },
+            { key: 'ei', label: '고용보험', amount: ei, support: duru.ei, basis: i.age65new ? '65세 이후 새로 고용: 실업급여 보험료 근로자 부담 없음(고용보험법 제10조)' : `보수 ${won(eiBase)} × ${+(RATE.ei*100).toFixed(4)}%` },
             { key: 'it', label: '소득세', amount: incomeTax, basis: itBasis + (relief ? ` − 중소기업 취업자 감면 ${won(relief)}` : '') },
             { key: 'lt', label: '지방소득세', amount: localTax, basis: `소득세 ${won(incomeTax)} × 10%` },
         ];
@@ -666,9 +674,9 @@ const PayEngine = (() => {
 
         // 사업주 부담(참고)
         const ee = {
-            nps: npsOn ? Math.floor(npsBase * RATE.nps[i.year || 2026]) - duru.nps : 0,   // 사업주 부담금도 같은 금액·같은 상한(각각 87,400원)
+            nps: npsOn ? Math.floor(npsBase * RATE.nps) - duru.nps : 0,   // 사업주 부담금도 같은 금액·같은 상한(각각 87,400원)
             nhi: nhiOn ? nhi : 0, ltc: nhiOn ? ltc : 0,
-            ei: (() => { const t = f10(eiBase * (i.age65new ? 0 : RATE.ei)) + f10(eiBase * EI_EMPLOYER_EXTRA[i.size || 'lt150']); return t - (duru.ei ? Math.min(f10(t * 0.8), 21160) : 0); })(),
+            ei: (() => { const t = f10(eiBase * (i.age65new ? 0 : RATE.ei)) + f10(eiBase * EI_EMPLOYER_EXTRA[i.size || 'lt150']); return t - (duru.ei ? Math.min(f10(t * RATE.support.ratio), RATE.support.employer) : 0); })(),
             ia: i.iaRate > 0 ? f10(taxablePaid * i.iaRate / 1000) : 0,
         };
         ee.total = ee.nps + ee.nhi + ee.ltc + ee.ei + ee.ia;
@@ -693,19 +701,21 @@ const PayEngine = (() => {
         }
         const lt = i.payUnit === 'daily' ? f10((days ? it / days : 0) * 0.1) * days : f10(it * 0.1);
         const pay = w * days;
+        const RATE=rates(i.year);
+        const [NHI_EMP_MIN,NHI_EMP_MAX]=RATE.healthBounds;
         const ei = i.age65new ? 0 : f10(pay * RATE.ei);
         let nps = 0, nhi = 0, ltc = 0;
         if (i.insured && pay > 0) {
             const [lo, hi] = npsBounds(i.month,i.year);
-            nps = i.age60 ? 0 : Math.floor(Math.min(hi, Math.max(lo, f1000(pay))) * RATE.nps[i.year || 2026]);
+            nps = i.age60 ? 0 : Math.floor(Math.min(hi, Math.max(lo, f1000(pay))) * RATE.nps);
             nhi = Math.min(NHI_EMP_MAX, Math.max(NHI_EMP_MIN, f10(pay * RATE.nhi)));
             ltc = f10(nhi * RATE.ltcOverNhi);
         }
         const items = [
-            { key: 'nps', label: '국민연금', amount: nps, basis: i.insured ? `월 보수 ${won(pay)} 기준 ${RATE.nps[i.year || 2026]*100}%` : '사업장 가입 대상이 아닌 일용근로' },
+            { key: 'nps', label: '국민연금', amount: nps, basis: i.insured ? `월 보수 ${won(pay)} 기준 ${RATE.nps*100}%` : '사업장 가입 대상이 아닌 일용근로' },
             { key: 'nhi', label: '건강보험', amount: nhi, basis: i.insured ? `월 보수 ${won(pay)} × 3.595%` : '사업장 가입 대상이 아닌 일용근로' },
-            { key: 'ltc', label: '장기요양보험', amount: ltc, basis: i.insured ? '건강보험료 × (0.9448% ÷ 7.19%)' : '-' },
-            { key: 'ei', label: '고용보험', amount: ei, basis: i.age65new ? '65세 이후 새로 고용: 근로자 부담 없음' : `보수 ${won(pay)} × 0.9% (일용근로자도 적용)` },
+            { key: 'ltc', label: '장기요양보험', amount: ltc, basis: i.insured ? `건강보험료 × (${RATE.ltc}% ÷ 7.19%)` : '-' },
+            { key: 'ei', label: '고용보험', amount: ei, basis: i.age65new ? '65세 이후 새로 고용: 근로자 부담 없음' : `보수 ${won(pay)} × ${+(RATE.ei*100).toFixed(4)}% (일용근로자도 적용)` },
             { key: 'it', label: '소득세', amount: it, basis: `(일급 ${won(w)} − 150,000원) × 6% × (1 − 55%) = 하루 ${won(Math.floor(perDay))} × ${days}일` },
             { key: 'lt', label: '지방소득세', amount: lt, basis: '소득세 × 10%' },
         ];
@@ -733,9 +743,9 @@ const PayEngine = (() => {
         const LIMIT = { family: [1, 20], kids: [0, 10], childcareKids: [0, 10], bonusMonths: [1, 12], dDays: [1, 31] };
         const UNIT = { family: '명', kids: '명', childcareKids: '명', bonusMonths: '개월', dDays: '일' };
 
-        const num = (id) => { const v = ($(id).value || '').replace(/[^0-9.]/g, ''); return v ? Number(v) : 0; };
+        const num = (id) => { const v=Number($(id).value.replace(/,/g,'')); return Number.isFinite(v) && v>0 ? v : 0; };
         const chk = (id) => $(id).checked;
-        const setMoney = (id, v) => { $(id).value = v ? Number(v).toLocaleString('ko-KR') : ''; };
+        const setMoney = (id, v) => { $(id).value = Number.isFinite(v) && v>0 ? Number(v).toLocaleString('ko-KR') : ''; };
 
         function ko(n) {               // 3,250,000 → 325만원
             n = Math.round(n || 0);
@@ -750,6 +760,7 @@ const PayEngine = (() => {
         }
         function fmtMoneyInput(el) {
             const raw = el.value, pos = el.selectionStart ?? raw.length;
+            if (/[-−]/.test(raw)) { el.value=''; return; }
             const digitsRight = raw.slice(pos).replace(/[^0-9]/g, '').length;
             const digits = raw.replace(/[^0-9]/g, '').replace(/^0+(?=\d)/, '').slice(0, 13);
             const out = digits ? Number(digits).toLocaleString('ko-KR') : '';
@@ -899,7 +910,7 @@ const PayEngine = (() => {
             const {year,month}=period(st.mode==='daily'?'dMonth':'month');
             $('payYear').textContent=year;
             $('familyLimit').textContent=year===2027?'300만원 이하(근로소득만 있으면 총급여 750만원 이하)':'100만원 이하(근로소득만 있으면 총급여 500만원 이하)';
-            $('payBasis').textContent=(year===2027?'2027년 기준 · 국민연금 5%. 건강보험 상·하한, 장기요양·고용보험, 두루누리와 7월 이후 연금 상·하한은 2027년 고시 확정 전, 2026년 기준으로 계산한 참고 금액입니다.':'2026년 기준 · 국민연금 4.75%.') + (st.mode==='daily'?'':' 간이세액표는 2026.2.27. 개정 표 기준(2026년 1~2월은 종전 자녀 공제). 개정되면 달라지며 연말정산 자녀 나이 기준과 다를 수 있습니다.');
+            $('payBasis').textContent=(year===2027?'2027년 기준 · 국민연금 5%, 건강보험 3.595%. 건강보험 상·하한, 장기요양·고용보험, 두루누리와 7월 이후 연금 상·하한은 2027년 고시 확정 전, 2026년 기준으로 계산한 참고 금액입니다.':'2026년 기준 · 국민연금 4.75%.') + (st.mode==='daily'?'':' 간이세액표는 2026.2.27. 개정 표 기준(2026년 1~2월은 종전 자녀 공제). 개정되면 달라지며 연말정산 자녀 나이 기준과 다를 수 있습니다.');
             $('amountKo').textContent = ko(num('amount'));
             if (st.mode === 'year') $('yearToMonth').textContent = won(monthlyTotal());
             if (st.mode === 'daily') {

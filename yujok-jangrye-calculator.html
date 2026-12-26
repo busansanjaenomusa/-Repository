@@ -643,8 +643,12 @@
     const won = n => fmt(n) + '원';
     // 평균임금처럼 원 미만이 생길 수 있는 값: 계산에 쓴 값을 소수 둘째 자리까지 그대로 표시
     const wonW = n => n.toLocaleString('ko-KR', { maximumFractionDigits: 2 }) + '원';
-    const parseMoney = el => Number(String(el.value).replace(/[^0-9]/g, '')) || 0;
-    const parseDecimal = el => Number(String(el.value).replace(/[^0-9.]/g, '')) || 0;
+    function moneyText(el, decimal) {
+      const s=el.value.replace(/[,\s원]/g,'');
+      return (decimal ? /^\d{1,13}(\.\d{0,2})?$/ : /^\d{1,13}$/).test(s) ? s : '';
+    }
+    const parseMoney = el => Number(moneyText(el,false));
+    const parseDecimal = el => Number(moneyText(el,true));
     // 평균임금은 소수점 셋째 자리에서 반올림 (근로복지공단 보상업무처리규정 제76조 제1항)
     const round2 = n => Math.round(n * 100) / 100;
     const radio = name => document.querySelector(`input[name="${name}"]:checked`).value;
@@ -1072,7 +1076,7 @@
     // 1일 평균임금: 소수점 둘째 자리까지 입력 허용
     $('dailyDirect').addEventListener('input', () => {
       const el = $('dailyDirect');
-      const [intPart, ...rest] = el.value.replace(/[^0-9.]/g, '').split('.');
+      const [intPart, ...rest] = moneyText(el,true).split('.');
       const n = Number(intPart) || 0;
       const dec = rest.length ? '.' + rest.join('').slice(0, 2) : '';
       el.value = intPart === '' && !dec ? '' : n.toLocaleString('ko-KR') + dec;

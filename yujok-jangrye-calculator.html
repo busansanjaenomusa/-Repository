@@ -323,8 +323,8 @@
                 </div>
                 <div class="field">
                   <label class="lbl" for="deathDate">사망한 날 <span class="muted small">(선택)</span></label>
-                  <input id="deathDate" class="input plain" type="date" min="2026-01-01" max="2027-12-31">
-                  <p class="hint">비우면 2027년 기준입니다. 2026년분은 사망일을 입력하세요.</p>
+                  <input id="deathDate" class="input plain" type="date" min="2026-01-01" max="2100-12-31">
+                  <p class="hint">비우면 2027년 기준입니다. 2026년분은 사망일을 입력하세요. 사망일이 2025년 12월 31일 이전이면 별도로 상담을 신청해 주세요. 2028년 이후는 참고 금액만 표시합니다.</p>
                 </div>
               </div>
 
@@ -867,12 +867,14 @@
       const bd = $('baseDate').value, dd = $('deathDate').value;
       const year=dd ? Number(dd.slice(0,4)) : 2027;
       const basis=$('yjBasis');
-      if(!YJ[year] || !$('deathDate').validity.valid || !$('baseDate').validity.valid || (dd && bd && dd<bd)) {
-        basis.textContent='2026~2027년 중 사고일보다 이르지 않은 사망일을 입력하세요.';
+      if(!$('deathDate').validity.valid || !$('baseDate').validity.valid || (dd && bd && dd<bd)) {
+        basis.textContent=year<2026?'2025년 또는 그 이전에 사망한 경우에는 해당 연도 기준에 대해 별도로 상담을 신청해 주세요.':'사고일과 사망일을 확인하세요. 사망일은 사고일보다 빠를 수 없습니다.';
         showEmpty([basis.textContent]); return;
       }
-      const rates=Object.fromEntries(Object.entries(YJ[year]).map(([k,v])=>[k,v ?? YJ[2026][k]]));
-      basis.textContent=`${year}년 기준 · 최저 ${won(rates.MIN_DAILY)}, 최고 ${won(rates.MAX_DAILY)} · 장례비 ${won(rates.FUNERAL_MIN)}~${won(rates.FUNERAL_MAX)}. `+(year===2027?'최고 보상기준과 장례비 한도는 2027년 고시 확정 전, 2026년 기준으로 계산한 참고 금액입니다.':'');
+      const rateYear=Math.min(year,2027);
+      const rates=Object.fromEntries(Object.entries(YJ[rateYear]).map(([k,v])=>[k,v ?? YJ[2026][k]]));
+      basis.textContent=(year>2027?`${year}년 사망 · 해당 연도 고시 미확정으로 2027년 기준 참고 금액입니다. `:'')
+        + `${rateYear}년 기준 · 최저 ${won(rates.MIN_DAILY)}, 최고 ${won(rates.MAX_DAILY)} · 장례비 ${won(rates.FUNERAL_MIN)}~${won(rates.FUNERAL_MAX)}. `+(rateYear===2027?'최고 보상기준과 장례비 한도는 2027년 고시 확정 전, 2026년 기준으로 계산한 참고 금액입니다.':'');
       if (bd && dd) {
         const b = new Date(bd), d = new Date(dd);
         const oneYear = new Date(b); oneYear.setFullYear(b.getFullYear() + 1);

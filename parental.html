@@ -1803,7 +1803,7 @@
     var byYear={}, government30=0, company30=0, totalCap30=0;
     for(var day=0;day<base;day++) {
       var year=addDays(mat.start,day).getFullYear();
-      if(year<2026) { box.innerHTML=badge('warn','2026년 이전에 시작한 출산휴가는 해당 연도의 급여 상한을 확인하세요.');return; }
+      if(year<2026) { box.innerHTML=badge('warn',year+'년에 시작한 출산휴가는 해당 연도의 급여 상한을 확인하세요.');return; }
       var limit=matCaps[year] || matCaps[2026];
       byYear[year]=(byYear[year]||0)+1;
       var support=(state.sme || day>=r.paid)?Math.min(state.wage,limit.monthly):0;

@@ -1063,7 +1063,7 @@
   var holidaySet = {};
   var holidaysByYear = {
     2026:'01-01 02-16 02-17 02-18 03-01 03-02 05-01 05-05 05-24 05-25 06-03 06-06 07-17 08-15 08-17 09-24 09-25 09-26 10-03 10-05 10-09 12-25',
-    2027:'01-01 02-06 02-07 02-08 02-09 03-01 05-01 05-03 05-05 05-13 06-06 07-17 07-19 08-15 08-16 09-14 09-15 09-16 10-03 10-04 10-09 10-11 12-25'
+    2027:'01-01 02-06 02-07 02-08 02-09 03-01 05-01 05-03 05-05 05-13 06-06 07-17 07-19 08-15 08-16 09-14 09-15 09-16 10-03 10-04 10-09 10-11 12-25 12-27'
   };
   function parseHolidays(txt) {
     var set = {};
@@ -1803,7 +1803,7 @@
     var byYear={}, government30=0, company30=0, totalCap30=0;
     for(var day=0;day<base;day++) {
       var year=addDays(mat.start,day).getFullYear();
-      if(!(year in matCaps)) { box.innerHTML=badge('warn','출산휴가 급여는 2026~2027년만 추정합니다. 다른 연도의 상한은 확인이 필요합니다.');return; }
+      if(year<2026) { box.innerHTML=badge('warn','2026년 이전에 시작한 출산휴가는 해당 연도의 급여 상한을 확인하세요.');return; }
       var limit=matCaps[year] || matCaps[2026];
       byYear[year]=(byYear[year]||0)+1;
       var support=(state.sme || day>=r.paid)?Math.min(state.wage,limit.monthly):0;
@@ -1815,6 +1815,9 @@
     var employer=company30/30;
     var basis=Object.keys(byYear).map(y=>y+'년 '+byYear[y]+'일').join(' + ');
     if(byYear[2027]) basis+=' · 2027년 고시 확정 전, 2026년 기준으로 계산한 참고 금액입니다. 30일 상한 225만원으로 인상 예고(미확정).';
+    Object.keys(byYear).forEach(function(y){
+      if(y>=2028 && !matCaps[y]) basis+=' · '+y+'년 상한 미정, 2026년 기준 참고 금액입니다.';
+    });
     var html = '<div class="summary">' +
       stat('정부 지급 (고용보험)', won(gov) + '<div class="tier" style="font-weight:500;color:var(--muted);font-size:0.78rem">' + govDays + '일분 · 30일 상한 220만원</div>') +
       stat('사업주 지급 (최초 ' + r.paid + '일)', won(employer) + '<div class="tier" style="font-weight:500;color:var(--muted);font-size:0.78rem">' +

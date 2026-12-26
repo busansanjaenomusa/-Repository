@@ -3,7 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>산재보험 장해보상금 계산기</title>
+    <title>2027년 산재보험 장해보상금 계산기 (2026년 선택 가능)</title>
+    <meta name="description" content="2027년·2026년 산재 장해등급별 일시금·연금과 선급액을 계산합니다. 2027년 최고 보상기준은 고시 전 참고액입니다.">
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
       body {
@@ -28,10 +29,15 @@
           <h2 class="mb-5 text-xl font-semibold">입력</h2>
 
           <form id="calculatorForm" class="space-y-5">
+            <div class="flex gap-2 mb-3" role="group" aria-label="치유 연도 빠른 선택">
+              <button type="button" data-year="2027" class="border p-3 rounded-xl aria-pressed:bg-blue-700 aria-pressed:text-white">2027년</button>
+              <button type="button" data-year="2026" class="border p-3 rounded-xl aria-pressed:bg-blue-700 aria-pressed:text-white">2026년</button>
+            </div>
             <div class="grid gap-5 md:grid-cols-2">
               <label class="block">
-                <span class="mb-2 block text-sm font-medium text-slate-700">연도</span>
+                <span class="mb-2 block text-sm font-medium text-slate-700">치유 연도 (이전 연도 포함)</span>
                 <select id="year" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-3 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200">
+                  <option value="2027">2027</option>
                   <option value="2026">2026</option>
                   <option value="2025">2025</option>
                   <option value="2024">2024</option>
@@ -74,7 +80,7 @@
 
               <label class="block">
                 <span class="mb-2 block text-sm font-medium text-slate-700">금액</span>
-                <input id="inputAmount" type="number" min="0" step="1000" value="3500000" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-3 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200" />
+                <input id="inputAmount" type="number" required min="0.01" step="0.01" value="3500000" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-3 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200" />
               </label>
             </div>
 
@@ -86,7 +92,7 @@
 
               <label class="block">
                 <span class="mb-2 block text-sm font-medium text-slate-700">월 출역일수</span>
-                <input id="dailyWorkDays" type="number" min="1" step="1" value="22" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-3 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200" />
+                <input id="dailyWorkDays" type="number" min="1" max="31" step="1" value="22" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-3 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200" />
               </label>
             </div>
 
@@ -111,6 +117,7 @@
               <p class="text-xs uppercase tracking-[0.18em] text-slate-500">기준 금액</p>
               <p id="finalDailyWage" class="mt-2 text-3xl font-bold text-slate-900">0원</p>
               <p id="limitStatus" class="mt-1 text-sm text-slate-600">상태: NORMAL</p>
+              <p id="basis" class="mt-2 text-sm text-slate-700"></p>
             </div>
 
             <div class="grid gap-3 sm:grid-cols-2">
@@ -177,6 +184,7 @@
     <script>
       // 고용노동부 고시 제2025-84호
       const COMPENSATION_LIMITS = {
+        2027: { max: null, min: 85600 }, // 산재보험법 제36조제7항, 최저임금 고시 제2026-60호
         2026: { max: 268299, min: 82560 },
         2025: { max: 258132, min: 80240 },
         2024: { max: 253354, min: 78880 },
@@ -208,7 +216,7 @@
       };
 
       function calculateCompensation({
-        year = 2026,
+        year = 2027,
         wageType = 'direct',
         inputAmount = 0,
         isDailyWorkerExempt = false,
@@ -216,7 +224,8 @@
         grade = 1,
         advanceYears = 0
       }) {
-        const limits = COMPENSATION_LIMITS[year] || COMPENSATION_LIMITS[2026];
+        const row=COMPENSATION_LIMITS[year];
+        const limits={min:row.min,max:row.max ?? COMPENSATION_LIMITS[2026].max};
         const gradeData = DISABILITY_COMPENSATION_TABLE[grade];
 
         // 1. 1일 평균임금 산정
@@ -226,10 +235,10 @@
         if (wageType === 'direct') {
           rawDailyWage = Number(inputAmount);
         } else if (wageType === 'monthly') {
-          rawDailyWage = Number(inputAmount) / 30.4167;
+          rawDailyWage = Number(inputAmount) * 12 / 365; // 월평균 일수로 간편 추정
         } else if (wageType === 'daily') {
           if (isDailyWorkerExempt) {
-            rawDailyWage = (Number(inputAmount) * Number(dailyWorkDays)) / 30.4167;
+            rawDailyWage = (Number(inputAmount) * Number(dailyWorkDays)) * 12 / 365; // 월평균 일수로 간편 추정
             isDailyWorkerEstimate = true;
           } else {
             // 통상근로계수 73% 적용
@@ -241,7 +250,8 @@
         let finalDailyWage = rawDailyWage;
         let limitStatus = 'NORMAL';
 
-        if (finalDailyWage > limits.max) {
+        if (!Number.isFinite(rawDailyWage) || rawDailyWage<=0) { finalDailyWage=0; limitStatus="EMPTY"; }
+        else if (finalDailyWage > limits.max) {
           finalDailyWage = limits.max;
           limitStatus = 'MAX_APPLIED';
         } else if (finalDailyWage < limits.min) {
@@ -249,7 +259,7 @@
           limitStatus = 'MIN_APPLIED';
         }
 
-        finalDailyWage = Math.round(finalDailyWage);
+        finalDailyWage = Math.round(finalDailyWage*100)/100;
 
         // 3. 일시금 및 연금 기본액 산정
         const lumpSumTotal = Math.round(finalDailyWage * gradeData.lumpSum);
@@ -260,15 +270,15 @@
         // 선급금 이자 공제는 하지 않음 (구 시행령 제54조 2020.1.7. 삭제)
         let advanceAmount = 0;
         let monthlyDuringAdvance = pensionMonthly;
-        const validAdvanceYears = Math.min(advanceYears, gradeData.maxAdvanceYears);
+        const validAdvanceYears = Math.max(0,Math.min(Math.floor(advanceYears), gradeData.maxAdvanceYears));
 
         if (gradeData.pension > 0 && validAdvanceYears > 0) {
           advanceAmount = Math.round(pensionAnnual * validAdvanceYears * 0.5);
-          monthlyDuringAdvance = Math.round(pensionMonthly * 0.5);
+          monthlyDuringAdvance = Math.round(pensionAnnual / 24);
         }
 
         return {
-          rawDailyWage: Math.round(rawDailyWage),
+          rawDailyWage: Math.round(rawDailyWage*100)/100, year, limits,
           finalDailyWage,
           limitStatus,
           grade,
@@ -298,13 +308,14 @@
         }
         
         document.getElementById('finalDailyWage').textContent = currency(result.finalDailyWage);
-        document.getElementById('limitStatus').textContent = `상태: ${result.limitStatus}`;
+        document.getElementById('limitStatus').textContent = {NORMAL:'상·하한 이내',MIN_APPLIED:'최저 보상기준 적용',MAX_APPLIED:'최고 보상기준 적용',EMPTY:'임금을 입력하세요.'}[result.limitStatus];
+        document.getElementById('basis').textContent = `${result.year}년 기준 · 최저 ${currency(result.limits.min)}, 최고 ${currency(result.limits.max)}. `+(result.year===2027?'최고액은 2027년 고시 확정 전, 2026년 기준으로 계산한 참고 금액입니다. ':'')+`선급 ${result.advanceYears}년 적용. 국내 일반 근로자 기준으로 해외 거주 외국인 등 예외는 별도 확인하세요.`;
         document.getElementById('gradeType').textContent = result.gradeType;
-        document.getElementById('lumpSumTotal').textContent = currency(result.lumpSumTotal);
+        document.getElementById('lumpSumTotal').textContent = result.gradeType==='연금'?'연금만 지급':currency(result.lumpSumTotal);
         document.getElementById('pensionAnnual').textContent = currency(result.pensionAnnual);
         document.getElementById('pensionMonthly').textContent = currency(result.pensionMonthly);
         document.getElementById('advanceAmount').textContent = currency(result.advanceAmount);
-        document.getElementById('monthlyDuringAdvance').textContent = currency(result.monthlyDuringAdvance);
+        document.getElementById('monthlyDuringAdvance').textContent = result.advanceYears?currency(result.monthlyDuringAdvance):'해당 없음';
       }
 
       function buildExampleTable() {
@@ -325,7 +336,7 @@
 
         exampleRows.forEach((row) => {
           const result = calculateCompensation({
-            year: 2026,
+            year: Number(document.getElementById('year').value),
             wageType: row.wageType,
             inputAmount: row.inputAmount,
             isDailyWorkerExempt: false,
@@ -356,13 +367,21 @@
         });
       }
 
-      document.getElementById('calculatorForm').addEventListener('submit', (event) => {
-        event.preventDefault();
+      const form=document.getElementById('calculatorForm');
+      const yearSelect=document.getElementById('year');
+      function refresh() {
+        const days=document.getElementById('dailyWorkDays');
+        days.disabled=!(document.getElementById('isDailyWorkerExempt').checked && document.getElementById('wageType').value==='daily');
+        days.required=!days.disabled;
+        const advance=document.getElementById('advanceYears');
+        advance.max=DISABILITY_COMPENSATION_TABLE[document.getElementById('grade').value].maxAdvanceYears;
+        if(Number(advance.value)>Number(advance.max)) advance.value=advance.max;
+        document.querySelectorAll('[data-year]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.year===yearSelect.value)));
 
         const data = {
           year: Number(document.getElementById('year').value),
           wageType: document.getElementById('wageType').value,
-          inputAmount: Number(document.getElementById('inputAmount').value || 0),
+          inputAmount: form.matches(':valid') ? Number(document.getElementById('inputAmount').value || 0) : 0,
           isDailyWorkerExempt: document.getElementById('isDailyWorkerExempt').checked,
           dailyWorkDays: Number(document.getElementById('dailyWorkDays').value || 22),
           grade: Number(document.getElementById('grade').value),
@@ -370,21 +389,15 @@
         };
 
         renderResult(calculateCompensation(data));
+        if(!form.matches(':valid')) document.getElementById('limitStatus').textContent='임금과 근로일수, 선급 기간을 확인하세요.';
+      }
+      form.addEventListener('submit',e=>{e.preventDefault();refresh();});
+      form.addEventListener('input',refresh);
+      yearSelect.addEventListener('change',()=>{refresh();buildExampleTable();});
+      document.querySelectorAll('[data-year]').forEach(b=>b.onclick=()=>{
+        yearSelect.value=b.dataset.year;yearSelect.dispatchEvent(new Event('change'));
       });
-
-      // 초기 예시 데이터 렌더링
-      buildExampleTable();
-      renderResult(
-        calculateCompensation({
-          year: 2026,
-          wageType: 'monthly',
-          inputAmount: 3500000,
-          isDailyWorkerExempt: false,
-          dailyWorkDays: 22,
-          grade: 5,
-          advanceYears: 0
-        })
-      );
+      refresh();buildExampleTable();
     </script>
   </body>
 </html>

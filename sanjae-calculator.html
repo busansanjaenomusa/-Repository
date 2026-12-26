@@ -1606,9 +1606,18 @@
       DAILY_COEF: 0.73        // 통상근로계수 (고용노동부고시 제2025-90호, 2026. 1. 1. 시행)
     };
 
-    const SJ = {2026:STATUTORY_2026,2027:{MAX_DAILY:null,MIN_DAILY:85600,MIN_80_PERCENT:68480,DAILY_COEF:0.73}};
+    const historical = (max,min) => ({MAX_DAILY:max,MIN_DAILY:min,MIN_80_PERCENT:min*0.8});
+    const SJ = {
+      2021:historical(226191,69760), // 제2020-147호
+      2022:historical(232664,73280), // 제2021-99호
+      2023:historical(246036,76960), // 제2022-89호
+      2024:historical(253354,78880), // 제2023-74호
+      2025:historical(258132,80240), // 제2024-65호
+      2026:STATUTORY_2026,2027:{MAX_DAILY:null,MIN_DAILY:85600,MIN_80_PERCENT:68480,DAILY_COEF:0.73}
+    };
+    const sjRule = year => SJ[Math.min(year,2027)];
     function dailyBenefit(wage, year) {
-      const {MIN_DAILY:min, MIN_80_PERCENT:threshold, MAX_DAILY:max}=SJ[year];
+      const {MIN_DAILY:min, MIN_80_PERCENT:threshold, MAX_DAILY:max}=sjRule(year);
       const w=Math.min(wage,max ?? SJ[2026].MAX_DAILY);
       if(w*0.7>threshold) return [w*0.7,'제52조(70%)',1];
       if(w*0.9>threshold) return [threshold,`제54조제1항 단서(${formatKRW(threshold)}원)`,3];
@@ -1906,12 +1915,19 @@
         const last=end?.getUTCFullYear() || first;
         const cure=parseCalendarDate(document.getElementById('cureDate').value) || end;
         const dy=cure?.getUTCFullYear() || first;
-        const valid=start && SJ[first] && SJ[last] && SJ[dy] && cure>=start && daysInput.validity.valid;
+        const valid=start && SJ[first] && cure>=start && daysInput.validity.valid;
         if(!valid) rawDailyWage=0;
         const limit=SJ[first]?.MAX_DAILY ?? SJ[2026].MAX_DAILY;
-        const disabilityMax=SJ[dy]?.MAX_DAILY ?? SJ[2026].MAX_DAILY;
+        const disabilityMax=sjRule(dy)?.MAX_DAILY ?? SJ[2026].MAX_DAILY;
         document.getElementById('inp-min-wage-day').value=SJ[first]?.MIN_DAILY ?? '';
-        const basis=valid ? `휴업 ${first===last?first:'2026~2027'}년 · 장해 ${dy}년 기준. 최저 보상기준: ${[...new Set([first,last,dy])].sort().map(y=>`${y}년 ${formatKRW(SJ[y].MIN_DAILY)}원`).join(', ')}. 최고 268,299원${last===2027||dy===2027?'은 2027년 고시 확정 전, 2026년 기준으로 계산한 참고 금액입니다.':'.'}` : '요양일과 치유일을 2026~2027년 범위로 확인하세요. 치유일은 시작일 이후, 일수는 0~3,650 사이 정수로 입력하세요.';
+        const years=new Set(Array.from({length:last-first+1},(_,i)=>first+i));
+        years.add(dy);
+        const latest=Math.max(last,dy);
+        const basis=valid ? `휴업 ${first===last?first:first+'~'+last}년 · 장해 ${dy}년 기준. `
+          + (latest>2027?'2028년 이후는 2027년 기준으로 계산한 참고 금액입니다. ':'')
+          + (latest>=2027?'2027년 최고액은 고시 확정 전이라 2026년 기준으로 계산한 참고 금액입니다. ':'')
+          + [...years].sort((a,b)=>a-b).map(y=>`${y}년 최고 ${formatKRW(sjRule(y).MAX_DAILY ?? SJ[2026].MAX_DAILY)}원, 최저 ${formatKRW(sjRule(y).MIN_DAILY)}원`).join(' / ')
+          : '요양 시작일은 2021~2027년, 치유일은 시작일 이후, 일수는 0~3,650 사이 정수로 입력하세요.';
         document.getElementById('sjBasis').textContent=basis;
         let wageForLeave = rawDailyWage;
         let capNote = rawDailyWage > 0 ? "최고 기준 이내" : "월급 또는 일당을 입력하시면 계산됩니다";
@@ -1925,8 +1941,8 @@
         let wageForDisability = rawDailyWage;
         if (wageForDisability > disabilityMax) {
           wageForDisability = disabilityMax;
-        } else if (wageForDisability < (SJ[dy]?.MIN_DAILY ?? 0) && wageForDisability > 0) {
-          wageForDisability = (SJ[dy]?.MIN_DAILY ?? 0);
+        } else if (wageForDisability < (sjRule(dy)?.MIN_DAILY ?? 0) && wageForDisability > 0) {
+          wageForDisability = sjRule(dy).MIN_DAILY;
         }
 
         // DOM 표기 (평균임금)
@@ -1991,7 +2007,7 @@
                 if(isGraceEligible && date<graceEnd) label=' · 감액 유예';
                 else {
                   label=` · 만 ${key}세${key===65?' 이상':''} 감액`;
-                  const alt=SJ[year].MIN_80_PERCENT*r.r3;
+                  const alt=sjRule(year).MIN_80_PERCENT*r.r3;
                   pay=type===1?Math.max(base*r.r1,alt):type===2?base*r.r2:alt;
                 }
                 lastCalculatedAgedSummary='(고령자 감액·유예 고려)';
@@ -2437,7 +2453,7 @@
       }
 
       // Leave start years: curYear - 5 ~ curYear + 1
-      for (let y = curYear; y >= 2026; y--) {
+      for (let y = curYear; y >= 2021; y--) {
         const opt = new Option(`${y}년`, y);
         if (y === curYear) opt.selected = true;
         lYear.add(opt);

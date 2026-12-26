@@ -413,7 +413,8 @@ const SANGSI = (() => {
   const SETS = { A: "WOALS", B: "WALS", C: "W" };
   function parse(s){ const [y,m,d]=s.split("-").map(Number); return Date.UTC(y,m-1,d); }
   function fmt(t){ return new Date(t).toISOString().slice(0,10); }
-  function dates(start,end){ const out=[]; if(!start||!end) return out; for(let t=parse(start),e=parse(end);t<=e;t+=86400000) out.push(fmt(t)); return out; }
+  /* 날짜 칸에 연도를 입력하는 도중(0002년 등)에는 수십만 일이 만들어져 화면이 멈추므로 1년(366일)까지만 만든다 */
+  function dates(start,end){ const out=[]; if(!start||!end||parse(end)-parse(start)>=366*86400000) return out; for(let t=parse(start),e=parse(end);t<=e;t+=86400000) out.push(fmt(t)); return out; }
   function weekday(s){ return new Date(parse(s)).getUTCDay(); }
   function minusMonth(s){ const [y,m,d]=s.split("-").map(Number); let py=y,pm=m-1; if(pm===0){pm=12;py--;} const last=new Date(Date.UTC(py,pm,0)).getUTCDate(); return fmt(Date.UTC(py,pm-1,Math.min(d,last))); }
   function period(eventDate, foundDate){ if(!eventDate) return null; let start=minusMonth(eventDate); const end=fmt(parse(eventDate)-86400000); if(foundDate && foundDate>start) start=foundDate; return {start,end}; }
@@ -511,7 +512,7 @@ function renderStep1(){
 }
 function renderPeriod(){
   const n=SANGSI.dates(S.start,S.end).length;
-  $("periodText").innerHTML = S.start&&S.end ? `${kdate(S.start,true)} ~ ${kdate(S.end,S.start.slice(0,4)!==S.end.slice(0,4))}<small>${n}일 동안을 계산합니다${S.manual?" · 직접 정한 기간":""}</small>` : `<small>기준일을 고르면 계산 기간이 나옵니다.</small>`;
+  $("periodText").innerHTML = S.start&&S.end&&!n ? `<small>${S.start>S.end?"시작일이 종료일보다 늦습니다. 날짜를 확인해 주세요.":"계산 기간은 1년 이내로 정해 주세요."}</small>` : S.start&&S.end ? `${kdate(S.start,true)} ~ ${kdate(S.end,S.start.slice(0,4)!==S.end.slice(0,4))}<small>${n}일 동안을 계산합니다${S.manual?" · 직접 정한 기간":""}</small>` : `<small>기준일을 고르면 계산 기간이 나옵니다.</small>`;
 }
 function renderStep2(){
   $("openDaily").checked=S.open==="daily"; $("openClosed").checked=S.open==="closed";

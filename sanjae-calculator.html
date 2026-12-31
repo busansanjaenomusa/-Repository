@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>2027년 산재 직업병 보상금(휴업·장해급여) 예상 계산기 (2026년 선택 가능)</title>
-  <meta name="description" content="2027년·2026년 산재 휴업급여와 장해급여를 날짜별로 계산합니다. 최고 보상기준은 2027년 확정 전 참고 금액입니다.">
+  <meta name="description" content="2027년·2026년 산재 휴업급여와 장해급여를 날짜별로 계산합니다. 2027년 확정 고시 기준(최고 1일 274,575원·최저 85,600원)을 반영합니다.">
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Font Awesome for clean icons -->
@@ -354,8 +354,8 @@
                 <span class="text-xs px-2.5 py-1 bg-slate-200 rounded-lg text-slate-700 font-semibold group-open:hidden">열기</span>
               </summary>
               <div class="mt-4 pt-3 border-t border-slate-200 text-sm text-slate-600 space-y-2 leading-relaxed">
-                <div>• 최고 보상기준: 2026년 268,299원/일(고시 제2025-84호). 2027년 미확정</div>
-                <div>• <strong>최저 보상기준금액:</strong> 2027년 85,600원, 2026년 82,560원/일 (휴업급여·상병보상연금에는 적용하지 않음: 산재보험법 제36조 제7항 단서)</div>
+                <div>• 최고 보상기준: 2027년 274,575원/일(고시 제2026-113호), 2026년 268,299원/일(고시 제2025-84호)</div>
+                <div>• <strong>최저 보상기준금액:</strong> 2027년 85,600원(고시 제2026-113호), 2026년 82,560원/일 (휴업급여·상병보상연금에는 적용하지 않음: 산재보험법 제36조 제7항 단서)</div>
                 <div class="pt-2 border-t border-slate-200 flex items-center justify-between">
                   <span>• <strong>요양 시작일의 1일 최저임금액(8시간):</strong></span>
                   <div class="inline-flex items-center gap-1">
@@ -1576,7 +1576,7 @@
       </div>
     </section>
     <p id="office-footer-info" class="hidden font-bold text-slate-800"></p>
-    <p>※ 이 계산기는 2027년 최저임금(고시 제2026-60호) 및 2026년 법령·고시(고용노동부고시 제2025-84호 최고·최저 보상기준금액, 제2025-90호 통상근로계수)를 기준으로 한 모의계산이며, 실제 보험급여는 근로복지공단의 조사·결정에 따릅니다.</p>
+    <p>※ 이 계산기는 2027년 확정 고시(고용노동부고시 제2026-113호 최고·최저 보상기준금액), 2027년 최저임금(고시 제2026-60호) 및 2026년 고시(제2025-84호 최고·최저 보상기준금액, 제2025-90호 통상근로계수)를 기준으로 한 모의계산이며, 실제 보험급여는 근로복지공단의 조사·결정에 따릅니다.</p>
   </footer>
 
   <!-- F-1: Mobile Bottom Fixed Bar (sm:hidden) -->
@@ -1606,6 +1606,14 @@
       DAILY_COEF: 0.73        // 통상근로계수 (고용노동부고시 제2025-90호, 2026. 1. 1. 시행)
     };
 
+    // [확정 기준 B] 고용노동부고시 제2026-113호 (2027. 1. 1. ~ 2027. 12. 31., 2026. 12. 31. 고시)
+    const STATUTORY_2027 = {
+      MAX_DAILY: 274575,      // 1일 최고 보상기준금액
+      MIN_DAILY: 85600,       // 1일 최저 보상기준금액 (휴업급여·상병보상연금에는 적용하지 않음: 산재보험법 제36조 제7항 단서)
+      MIN_80_PERCENT: 68480,  // 최저 보상기준금액의 80% (저소득 근로자 특례 분기 기준액)
+      DAILY_COEF: 0.73        // 통상근로계수 (고용노동부고시 제2025-90호, 2026. 1. 1. 시행, 재검토기한 3년)
+    };
+
     const historical = (max,min) => ({MAX_DAILY:max,MIN_DAILY:min,MIN_80_PERCENT:min*0.8});
     const SJ = {
       2021:historical(226191,69760), // 제2020-147호
@@ -1613,7 +1621,7 @@
       2023:historical(246036,76960), // 제2022-89호
       2024:historical(253354,78880), // 제2023-74호
       2025:historical(258132,80240), // 제2024-65호
-      2026:STATUTORY_2026,2027:{MAX_DAILY:null,MIN_DAILY:85600,MIN_80_PERCENT:68480,DAILY_COEF:0.73}
+      2026:STATUTORY_2026,2027:STATUTORY_2027
     };
     const sjRule = year => SJ[Math.min(year,2027)];
     function dailyBenefit(wage, year) {
@@ -1925,7 +1933,6 @@
         const latest=Math.max(last,dy);
         const basis=valid ? `휴업 ${first===last?first:first+'~'+last}년 · 장해 ${dy}년 기준. `
           + (latest>2027?'2028년 이후는 2027년 기준으로 계산한 참고 금액입니다. ':'')
-          + (latest>=2027?'2027년 최고액은 고시 확정 전이라 2026년 기준으로 계산한 참고 금액입니다. ':'')
           + [...years].sort((a,b)=>a-b).map(y=>`${y}년 최고 ${formatKRW(sjRule(y).MAX_DAILY ?? SJ[2026].MAX_DAILY)}원, 최저 ${formatKRW(sjRule(y).MIN_DAILY)}원`).join(' / ')
           : '요양 시작일은 2021~2027년, 치유일은 시작일 이후, 일수는 0~3,650 사이 정수로 입력하세요.';
         document.getElementById('sjBasis').textContent=basis;
